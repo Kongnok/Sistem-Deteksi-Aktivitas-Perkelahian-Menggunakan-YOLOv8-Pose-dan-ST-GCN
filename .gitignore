@@ -1,0 +1,4 @@
+venv/
+dataset/
+__pycache__/
+pose_outputs/yolov8n-pose/failure_cases

@@ -99,12 +99,45 @@ def group_key(root: Path, path: Path, depth: int):
     return str(Path(*parts[:depth]))
 
 
-def to_csv_row(root: Path, meta: dict, depth: int):
+def maybe_mark_long_video(path: Path, duration_sec, minutes_threshold: float, suffix: str, dry_run: bool):
+    """Rename videos longer than threshold by appending suffix before extension.
+
+    Returns (new_path, renamed_bool).
+    """
+    if not minutes_threshold or minutes_threshold <= 0 or duration_sec is None:
+        return path, False
+    if duration_sec <= minutes_threshold * 60:
+        return path, False
+    if path.stem.endswith(suffix):
+        return path, False
+
+    new_path = path.with_name(f"{path.stem}{suffix}{path.suffix}")
+    if new_path.exists():
+        i = 1
+        while True:
+            candidate = path.with_name(f"{path.stem}{suffix}_{i}{path.suffix}")
+            if not candidate.exists():
+                new_path = candidate
+                break
+            i += 1
+
+    if not dry_run:
+        path.rename(new_path)
+    return new_path, True
+
+
+def to_csv_row(root: Path, meta: dict, depth: int, marked_long: bool = False, original_path: str = ""):
     path = Path(meta["path"])
     try:
         rel_path = str(path.relative_to(root))
     except ValueError:
         rel_path = str(path)
+    original_rel = ""
+    if original_path:
+        try:
+            original_rel = str(Path(original_path).relative_to(root))
+        except ValueError:
+            original_rel = original_path
     return {
         "rel_path": rel_path,
         "group": group_key(root, path, depth),
@@ -119,6 +152,9 @@ def to_csv_row(root: Path, meta: dict, depth: int):
         "width": meta.get("width"),
         "height": meta.get("height"),
         "duration_sec": meta.get("duration_sec"),
+        "duration_min": round(meta["duration_sec"] / 60, 4) if meta.get("duration_sec") is not None else None,
+        "marked_long": marked_long,
+        "original_rel_path": original_rel,
     }
 
 
@@ -138,6 +174,9 @@ def write_csv(rows, out_path: Path):
         "width",
         "height",
         "duration_sec",
+        "duration_min",
+        "marked_long",
+        "original_rel_path",
     ]
     with out_path.open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)
@@ -154,6 +193,22 @@ def main():
     ap.add_argument("--csv-out", default="", help="Write per-file metadata CSV to this path")
     ap.add_argument("--per-file", action="store_true", help="Print per-file metadata lines as JSON")
     ap.add_argument("--no-summary", action="store_true", help="Skip printed summary (useful with --csv-out)")
+    ap.add_argument(
+        "--rename-longer-than-minutes",
+        type=float,
+        default=0,
+        help="Rename videos longer than this many minutes by appending --long-suffix (e.g. 20). 0 disables renaming.",
+    )
+    ap.add_argument(
+        "--long-suffix",
+        default="_20+",
+        help="Suffix appended to the filename stem when marking long videos (default: _20+).",
+    )
+    ap.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Show what would be renamed without changing files.",
+    )
     args = ap.parse_args()
 
     root = Path(args.root)
@@ -169,14 +224,29 @@ def main():
     groups = defaultdict(list)
     all_items = []
     csv_rows = []
+    renamed_count = 0
     for i, path in enumerate(videos, 1):
         meta = get_video_meta(path)
+        original_path = meta["path"]
+        new_path, renamed = maybe_mark_long_video(
+            path,
+            meta.get("duration_sec"),
+            args.rename_longer_than_minutes,
+            args.long_suffix,
+            args.dry_run,
+        )
+        if renamed:
+            renamed_count += 1
+            action = "Would rename" if args.dry_run else "Renamed"
+            print(f"{action}: {path.name} -> {new_path.name}", file=sys.stderr)
+            meta["path"] = str(new_path)
+
         all_items.append(meta)
-        g = group_key(root, path, args.depth)
+        g = group_key(root, Path(meta["path"]), args.depth)
         groups[g].append(meta)
-        csv_rows.append(to_csv_row(root, meta, args.depth))
+        csv_rows.append(to_csv_row(root, meta, args.depth, marked_long=renamed, original_path=original_path if renamed else ""))
         if args.per_file:
-            print(json.dumps(meta, ensure_ascii=False))
+            print(json.dumps({**meta, "marked_long": renamed, "original_path": original_path if renamed else ""}, ensure_ascii=False))
         elif i % 200 == 0:
             print(f"Scanned {i}/{len(videos)}...", file=sys.stderr)
 
@@ -184,6 +254,10 @@ def main():
         "root": str(root.resolve()),
         "total_videos_found": total_found,
         "scanned": len(videos),
+        "rename_longer_than_minutes": args.rename_longer_than_minutes,
+        "long_suffix": args.long_suffix,
+        "dry_run": args.dry_run,
+        "renamed_count": renamed_count,
         "overall": summarize(all_items),
         "groups": {k: summarize(v) for k, v in sorted(groups.items())},
     }
@@ -206,6 +280,9 @@ def main():
     # Human-readable summary
     print(f"Dataset root: {report['root']}")
     print(f"Videos found: {report['total_videos_found']} (scanned: {report['scanned']})")
+    if args.rename_longer_than_minutes and args.rename_longer_than_minutes > 0:
+        mode = " (dry-run)" if args.dry_run else ""
+        print(f"Renamed long videos (> {args.rename_longer_than_minutes} min){mode}: {renamed_count}")
     o = report["overall"]
     print("\n== Overall ==")
     print(f"  readable: {o['readable']}  unreadable: {o['unreadable']}")

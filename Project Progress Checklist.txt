@@ -1,0 +1,54 @@
+Project Progress Checklist
+Phase 1: Dataset audit
+[v] Count clips per class, total duration, resolution, FPS
+[v] Check class balance
+[v] Check label quality by manually reviewing a random sample (~50 clips/class)
+[v] Check for duplicates and near-duplicates (the same source video cut into multiple clips)
+[v] Check scene diversity: camera angles, lighting, indoor/outdoor, number of people
+[v] Check whether non-fight includes hard negatives
+[v] Document the label definition (what counts as "fight"?)
+[v] Define the split strategy by source video/scene, not by clip, to avoid leakage. Random clip-level splits will inflate your metrics.
+[v] Freeze train/val/test splits and never touch the test set during tuning
+Phase 2: Pose extraction (YOLOv8-pose)
+[V] Choose model size (n/s/m/l) and input resolution
+[V] Run inference on all videos and save raw keypoints (x, y, confidence) per frame
+[V] Measure detection rate: % of frames with ≥1 person, ≥2 persons
+[V] Measure keypoint confidence distribution, especially during fight segments
+[V] Visually inspect failure cases (occlusion, tangled bodies, small people)
+[V] Decide on a low-confidence keypoint policy (zero out, interpolate, or mask)
+Phase 3: Tracking and person selection
+[ ] Choose a tracker (ByteTrack, BoT-SORT, etc.) and verify ID consistency
+[ ] Measure ID-switch frequency in fight clips
+[ ] Define the max persons per sample (e.g., top-N by track length or box size)
+[ ] Define handling for 0-person and 1-person clips (fights need ≥2; decide the fallback)
+[ ] Handle variable person counts (padding vs. selection)
+Phase 4: Skeleton preprocessing
+[ ] Choose the skeleton format (COCO 17 keypoints) and define the graph edges
+[ ] Choose the temporal window length (e.g., T frames) and stride
+[ ] Normalize coordinates (relative to frame size or bounding box)
+[ ] Decide on additional channels: bones, joint velocity, motion features
+[ ] Add augmentation: random crop, flip, rotation, jitter, temporal sampling
+[ ] Build the dataset format (N, C, T, V, M) and verify it with a quick visualization
+Phase 5: ST-GCN training
+[ ] Set up the baseline model and training loop
+[ ] Set loss and class weighting if imbalanced
+[ ] Train and monitor train/val curves for overfitting
+[ ] Tune hyperparameters (LR, window length, batch size) on validation only
+[ ] Run ablations: with/without velocity features, 1-person vs. multi-person input, different window sizes
+[ ] Save the best checkpoint and log the config and seeds
+Phase 6: Evaluation
+[ ] Report accuracy, precision, recall, F1 and ROC-AUC on the test set. Accuracy alone is insufficient.
+[ ] Report the confusion matrix and prioritize false negatives vs. false positives based on your use case
+[ ] Evaluate at clip level and, if relevant, at window level
+[ ] Run error analysis: review misclassified clips and categorize failure causes (pose failure, tracking failure, ambiguous label, model failure)
+[ ] Run a cross-dataset test if possible, since in-dataset results often overstate real-world performance
+[ ] Compare against a simple baseline (e.g., an RGB CNN or motion-energy heuristic) to prove skeletons add value
+Phase 7: Inference pipeline
+[ ] Build an end-to-end pipeline: video → pose → tracking → window → ST-GCN → prediction
+[ ] Add temporal smoothing/thresholding to reduce flicker
+[ ] Measure FPS and latency on target hardware
+[ ] Test on unseen real footage (not from the dataset)
+Phase 8: Documentation and delivery
+[ ] Record the environment, versions and random seeds (reproducibility)
+[ ] Write up the limitations honestly (occlusion, crowd scenes, camera angle)
+[ ] Prepare the demo and a results table with figures
