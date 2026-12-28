@@ -17,11 +17,11 @@ Phase 2: Pose extraction (YOLOv8-pose)
 [V] Visually inspect failure cases (occlusion, tangled bodies, small people)
 [V] Decide on a low-confidence keypoint policy (zero out, interpolate, or mask)
 Phase 3: Tracking and person selection
-[ ] Choose a tracker (ByteTrack, BoT-SORT, etc.) and verify ID consistency
-[ ] Measure ID-switch frequency in fight clips
-[ ] Define the max persons per sample (e.g., top-N by track length or box size)
-[ ] Define handling for 0-person and 1-person clips (fights need ≥2; decide the fallback)
-[ ] Handle variable person counts (padding vs. selection)
+[V] Choose a tracker (ByteTrack, BoT-SORT, etc.) and verify ID consistency
+[V] Measure ID-switch frequency in fight clips
+[V] Define the max persons per sample (e.g., top-N by track length or box size)
+[V] Define handling for 0-person and 1-person clips (fights need ≥2; decide the fallback)
+[V] Handle variable person counts (padding vs. selection)
 Phase 4: Skeleton preprocessing
 [ ] Choose the skeleton format (COCO 17 keypoints) and define the graph edges
 [ ] Choose the temporal window length (e.g., T frames) and stride

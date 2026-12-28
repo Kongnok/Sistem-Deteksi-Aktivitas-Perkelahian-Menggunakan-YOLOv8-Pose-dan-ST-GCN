@@ -1,0 +1,666 @@
+{
+  "phase": 3,
+  "input": "pose_outputs\\yolov8n-pose\\keypoints",
+  "output": "tracked_outputs\\yolov8n-pose",
+  "status_counts": {
+    "saved": 2360
+  },
+  "tracker": {
+    "name": "ByteTrack",
+    "preset": "adaptive_m085",
+    "config": {
+      "track_high_thresh": 0.35,
+      "track_low_thresh": 0.1,
+      "new_track_thresh": 0.45,
+      "track_buffer": 60,
+      "match_thresh": 0.85
+    }
+  },
+  "overall": {
+    "videos": 2360,
+    "person_regime_counts": {
+      "0p": 313,
+      "1p": 289,
+      "ge2p": 1758
+    },
+    "train_eligible_videos": 1427,
+    "videos_with_more_than_M_candidate_tracks": 1354,
+    "sampled_frames": 1412160,
+    "active_frames": 961438,
+    "track_coverage": 0.82868,
+    "unique_track_ids": 24852,
+    "tracks_per_video_mean": 10.531,
+    "id_switch_proxy": {
+      "short_gap_reentries": 249,
+      "spatial_swaps": 20,
+      "sudden_jumps": 94,
+      "proxy_id_switches": 363,
+      "pooled_rate_per_100_active_frames": 0.0378,
+      "reentry_rate_per_100_active_frames": 0.0259,
+      "swap_rate_per_100_active_frames": 0.0021,
+      "jump_rate_per_100_active_frames": 0.0098,
+      "per_video_rate_mean": 0.0345,
+      "per_video_rate_p50": 0.0,
+      "per_video_rate_p90": 0.0
+    },
+    "churn_ratio_mean": 3.712,
+    "churn_ratio_p50": 1.7857,
+    "id_birth_rate_mean": 4.128,
+    "track_length_frames": {
+      "count": 24852,
+      "mean": 98.67,
+      "p10": 4.0,
+      "p50": 41.0,
+      "p90": 212.0,
+      "max": 8626.0
+    },
+    "selection": {
+      "slot_handovers_total": 10485,
+      "slot_handovers_per_video": 4.443,
+      "frac_frames_selected_0": 0.32983,
+      "frac_frames_selected_1": 0.2968,
+      "frac_frames_selected_ge2": 0.37336
+    },
+    "mapping": {
+      "tracker_outputs": 2452163,
+      "idx_agree_rate": 0.99997,
+      "hungarian_fallback": 0,
+      "unmatched": 63
+    }
+  },
+  "by_group": {
+    "test/Fight": {
+      "videos": 177,
+      "person_regime_counts": {
+        "0p": 7,
+        "1p": 13,
+        "ge2p": 157
+      },
+      "train_eligible_videos": 0,
+      "videos_with_more_than_M_candidate_tracks": 141,
+      "sampled_frames": 118020,
+      "active_frames": 82602,
+      "track_coverage": 0.81848,
+      "unique_track_ids": 2736,
+      "tracks_per_video_mean": 15.458,
+      "id_switch_proxy": {
+        "short_gap_reentries": 25,
+        "spatial_swaps": 0,
+        "sudden_jumps": 5,
+        "proxy_id_switches": 30,
+        "pooled_rate_per_100_active_frames": 0.0363,
+        "reentry_rate_per_100_active_frames": 0.0303,
+        "swap_rate_per_100_active_frames": 0.0,
+        "jump_rate_per_100_active_frames": 0.0061,
+        "per_video_rate_mean": 0.034,
+        "per_video_rate_p50": 0.0,
+        "per_video_rate_p90": 0.0
+      },
+      "churn_ratio_mean": 5.1885,
+      "churn_ratio_p50": 2.4742,
+      "id_birth_rate_mean": 5.1904,
+      "track_length_frames": {
+        "count": 2736,
+        "mean": 87.13,
+        "p10": 5.0,
+        "p50": 40.0,
+        "p90": 202.0,
+        "max": 2229.0
+      },
+      "selection": {
+        "slot_handovers_total": 1294,
+        "slot_handovers_per_video": 7.311,
+        "frac_frames_selected_0": 0.31789,
+        "frac_frames_selected_1": 0.29472,
+        "frac_frames_selected_ge2": 0.38739
+      },
+      "mapping": {
+        "tracker_outputs": 238388,
+        "idx_agree_rate": 0.99997,
+        "hungarian_fallback": 0,
+        "unmatched": 6
+      }
+    },
+    "test/NonFight": {
+      "videos": 177,
+      "person_regime_counts": {
+        "0p": 44,
+        "1p": 32,
+        "ge2p": 101
+      },
+      "train_eligible_videos": 0,
+      "videos_with_more_than_M_candidate_tracks": 74,
+      "sampled_frames": 74820,
+      "active_frames": 41850,
+      "track_coverage": 0.88777,
+      "unique_track_ids": 727,
+      "tracks_per_video_mean": 4.107,
+      "id_switch_proxy": {
+        "short_gap_reentries": 2,
+        "spatial_swaps": 0,
+        "sudden_jumps": 1,
+        "proxy_id_switches": 3,
+        "pooled_rate_per_100_active_frames": 0.0072,
+        "reentry_rate_per_100_active_frames": 0.0048,
+        "swap_rate_per_100_active_frames": 0.0,
+        "jump_rate_per_100_active_frames": 0.0024,
+        "per_video_rate_mean": 0.004,
+        "per_video_rate_p50": 0.0,
+        "per_video_rate_p90": 0.0
+      },
+      "churn_ratio_mean": 1.5761,
+      "churn_ratio_p50": 1.0,
+      "id_birth_rate_mean": 3.4081,
+      "track_length_frames": {
+        "count": 727,
+        "mean": 160.67,
+        "p10": 12.6,
+        "p50": 103.0,
+        "p90": 354.2,
+        "max": 3547.0
+      },
+      "selection": {
+        "slot_handovers_total": 243,
+        "slot_handovers_per_video": 1.373,
+        "frac_frames_selected_0": 0.44215,
+        "frac_frames_selected_1": 0.21802,
+        "frac_frames_selected_ge2": 0.33983
+      },
+      "mapping": {
+        "tracker_outputs": 116808,
+        "idx_agree_rate": 1.0,
+        "hungarian_fallback": 0,
+        "unmatched": 0
+      }
+    },
+    "train/Fight": {
+      "videos": 826,
+      "person_regime_counts": {
+        "0p": 39,
+        "1p": 66,
+        "ge2p": 721
+      },
+      "train_eligible_videos": 787,
+      "videos_with_more_than_M_candidate_tracks": 586,
+      "sampled_frames": 519720,
+      "active_frames": 401847,
+      "track_coverage": 0.83335,
+      "unique_track_ids": 12699,
+      "tracks_per_video_mean": 15.374,
+      "id_switch_proxy": {
+        "short_gap_reentries": 146,
+        "spatial_swaps": 11,
+        "sudden_jumps": 58,
+        "proxy_id_switches": 215,
+        "pooled_rate_per_100_active_frames": 0.0535,
+        "reentry_rate_per_100_active_frames": 0.0363,
+        "swap_rate_per_100_active_frames": 0.0027,
+        "jump_rate_per_100_active_frames": 0.0144,
+        "per_video_rate_mean": 0.0609,
+        "per_video_rate_p50": 0.0,
+        "per_video_rate_p90": 0.0181
+      },
+      "churn_ratio_mean": 4.9386,
+      "churn_ratio_p50": 2.2816,
+      "id_birth_rate_mean": 5.172,
+      "track_length_frames": {
+        "count": 12699,
+        "mean": 90.37,
+        "p10": 4.0,
+        "p50": 37.0,
+        "p90": 207.0,
+        "max": 5900.0
+      },
+      "selection": {
+        "slot_handovers_total": 5227,
+        "slot_handovers_per_video": 6.328,
+        "frac_frames_selected_0": 0.24204,
+        "frac_frames_selected_1": 0.30454,
+        "frac_frames_selected_ge2": 0.45342
+      },
+      "mapping": {
+        "tracker_outputs": 1147648,
+        "idx_agree_rate": 0.99997,
+        "hungarian_fallback": 0,
+        "unmatched": 31
+      }
+    },
+    "train/NonFight": {
+      "videos": 826,
+      "person_regime_counts": {
+        "0p": 186,
+        "1p": 136,
+        "ge2p": 504
+      },
+      "train_eligible_videos": 640,
+      "videos_with_more_than_M_candidate_tracks": 334,
+      "sampled_frames": 465000,
+      "active_frames": 269096,
+      "track_coverage": 0.8236,
+      "unique_track_ids": 4371,
+      "tracks_per_video_mean": 5.292,
+      "id_switch_proxy": {
+        "short_gap_reentries": 28,
+        "spatial_swaps": 1,
+        "sudden_jumps": 23,
+        "proxy_id_switches": 52,
+        "pooled_rate_per_100_active_frames": 0.0193,
+        "reentry_rate_per_100_active_frames": 0.0104,
+        "swap_rate_per_100_active_frames": 0.0004,
+        "jump_rate_per_100_active_frames": 0.0085,
+        "per_video_rate_mean": 0.0153,
+        "per_video_rate_p50": 0.0,
+        "per_video_rate_p90": 0.0
+      },
+      "churn_ratio_mean": 2.4605,
+      "churn_ratio_p50": 1.1128,
+      "id_birth_rate_mean": 3.1309,
+      "track_length_frames": {
+        "count": 4371,
+        "mean": 119.46,
+        "p10": 4.0,
+        "p50": 57.0,
+        "p90": 227.0,
+        "max": 4320.0
+      },
+      "selection": {
+        "slot_handovers_total": 1988,
+        "slot_handovers_per_video": 2.407,
+        "frac_frames_selected_0": 0.42674,
+        "frac_frames_selected_1": 0.30872,
+        "frac_frames_selected_ge2": 0.26454
+      },
+      "mapping": {
+        "tracker_outputs": 522176,
+        "idx_agree_rate": 0.99997,
+        "hungarian_fallback": 0,
+        "unmatched": 15
+      }
+    },
+    "val/Fight": {
+      "videos": 177,
+      "person_regime_counts": {
+        "0p": 1,
+        "1p": 12,
+        "ge2p": 164
+      },
+      "train_eligible_videos": 0,
+      "videos_with_more_than_M_candidate_tracks": 132,
+      "sampled_frames": 122340,
+      "active_frames": 93357,
+      "track_coverage": 0.82628,
+      "unique_track_ids": 3321,
+      "tracks_per_video_mean": 18.763,
+      "id_switch_proxy": {
+        "short_gap_reentries": 43,
+        "spatial_swaps": 8,
+        "sudden_jumps": 7,
+        "proxy_id_switches": 58,
+        "pooled_rate_per_100_active_frames": 0.0621,
+        "reentry_rate_per_100_active_frames": 0.0461,
+        "swap_rate_per_100_active_frames": 0.0086,
+        "jump_rate_per_100_active_frames": 0.0075,
+        "per_video_rate_mean": 0.0492,
+        "per_video_rate_p50": 0.0,
+        "per_video_rate_p90": 0.046
+      },
+      "churn_ratio_mean": 5.7286,
+      "churn_ratio_p50": 2.3649,
+      "id_birth_rate_mean": 4.9927,
+      "track_length_frames": {
+        "count": 3321,
+        "mean": 82.31,
+        "p10": 4.0,
+        "p50": 33.0,
+        "p90": 172.0,
+        "max": 3743.0
+      },
+      "selection": {
+        "slot_handovers_total": 1275,
+        "slot_handovers_per_video": 7.203,
+        "frac_frames_selected_0": 0.2541,
+        "frac_frames_selected_1": 0.287,
+        "frac_frames_selected_ge2": 0.4589
+      },
+      "mapping": {
+        "tracker_outputs": 273369,
+        "idx_agree_rate": 0.99996,
+        "hungarian_fallback": 0,
+        "unmatched": 11
+      }
+    },
+    "val/NonFight": {
+      "videos": 177,
+      "person_regime_counts": {
+        "0p": 36,
+        "1p": 30,
+        "ge2p": 111
+      },
+      "train_eligible_videos": 0,
+      "videos_with_more_than_M_candidate_tracks": 87,
+      "sampled_frames": 112260,
+      "active_frames": 72686,
+      "track_coverage": 0.79154,
+      "unique_track_ids": 998,
+      "tracks_per_video_mean": 5.638,
+      "id_switch_proxy": {
+        "short_gap_reentries": 5,
+        "spatial_swaps": 0,
+        "sudden_jumps": 0,
+        "proxy_id_switches": 5,
+        "pooled_rate_per_100_active_frames": 0.0069,
+        "reentry_rate_per_100_active_frames": 0.0069,
+        "swap_rate_per_100_active_frames": 0.0,
+        "jump_rate_per_100_active_frames": 0.0,
+        "per_video_rate_mean": 0.0177,
+        "per_video_rate_p50": 0.0,
+        "per_video_rate_p90": 0.0
+      },
+      "churn_ratio_mean": 2.4708,
+      "churn_ratio_p50": 1.25,
+      "id_birth_rate_mean": 2.7014,
+      "track_length_frames": {
+        "count": 998,
+        "mean": 154.08,
+        "p10": 8.0,
+        "p50": 71.0,
+        "p90": 226.6,
+        "max": 8626.0
+      },
+      "selection": {
+        "slot_handovers_total": 458,
+        "slot_handovers_per_video": 2.588,
+        "frac_frames_selected_0": 0.35514,
+        "frac_frames_selected_1": 0.277,
+        "frac_frames_selected_ge2": 0.36786
+      },
+      "mapping": {
+        "tracker_outputs": 153774,
+        "idx_agree_rate": 1.0,
+        "hungarian_fallback": 0,
+        "unmatched": 0
+      }
+    }
+  },
+  "by_class": {
+    "Fight": {
+      "videos": 1180,
+      "person_regime_counts": {
+        "0p": 47,
+        "1p": 91,
+        "ge2p": 1042
+      },
+      "train_eligible_videos": 787,
+      "videos_with_more_than_M_candidate_tracks": 859,
+      "sampled_frames": 760080,
+      "active_frames": 577806,
+      "track_coverage": 0.83001,
+      "unique_track_ids": 18756,
+      "tracks_per_video_mean": 15.895,
+      "id_switch_proxy": {
+        "short_gap_reentries": 214,
+        "spatial_swaps": 19,
+        "sudden_jumps": 70,
+        "proxy_id_switches": 303,
+        "pooled_rate_per_100_active_frames": 0.0524,
+        "reentry_rate_per_100_active_frames": 0.037,
+        "swap_rate_per_100_active_frames": 0.0033,
+        "jump_rate_per_100_active_frames": 0.0121,
+        "per_video_rate_mean": 0.0551,
+        "per_video_rate_p50": 0.0,
+        "per_video_rate_p90": 0.0195
+      },
+      "churn_ratio_mean": 5.0946,
+      "churn_ratio_p50": 2.3373,
+      "id_birth_rate_mean": 5.1479,
+      "track_length_frames": {
+        "count": 18756,
+        "mean": 88.47,
+        "p10": 4.0,
+        "p50": 37.0,
+        "p90": 200.5,
+        "max": 5900.0
+      },
+      "selection": {
+        "slot_handovers_total": 7796,
+        "slot_handovers_per_video": 6.607,
+        "frac_frames_selected_0": 0.25575,
+        "frac_frames_selected_1": 0.30019,
+        "frac_frames_selected_ge2": 0.44405
+      },
+      "mapping": {
+        "tracker_outputs": 1659405,
+        "idx_agree_rate": 0.99997,
+        "hungarian_fallback": 0,
+        "unmatched": 48
+      }
+    },
+    "NonFight": {
+      "videos": 1180,
+      "person_regime_counts": {
+        "0p": 266,
+        "1p": 198,
+        "ge2p": 716
+      },
+      "train_eligible_videos": 640,
+      "videos_with_more_than_M_candidate_tracks": 495,
+      "sampled_frames": 652080,
+      "active_frames": 383632,
+      "track_coverage": 0.82591,
+      "unique_track_ids": 6096,
+      "tracks_per_video_mean": 5.166,
+      "id_switch_proxy": {
+        "short_gap_reentries": 35,
+        "spatial_swaps": 1,
+        "sudden_jumps": 24,
+        "proxy_id_switches": 60,
+        "pooled_rate_per_100_active_frames": 0.0156,
+        "reentry_rate_per_100_active_frames": 0.0091,
+        "swap_rate_per_100_active_frames": 0.0003,
+        "jump_rate_per_100_active_frames": 0.0063,
+        "per_video_rate_mean": 0.0139,
+        "per_video_rate_p50": 0.0,
+        "per_video_rate_p90": 0.0
+      },
+      "churn_ratio_mean": 2.3294,
+      "churn_ratio_p50": 1.1029,
+      "id_birth_rate_mean": 3.108,
+      "track_length_frames": {
+        "count": 6096,
+        "mean": 130.04,
+        "p10": 5.0,
+        "p50": 65.0,
+        "p90": 241.5,
+        "max": 8626.0
+      },
+      "selection": {
+        "slot_handovers_total": 2689,
+        "slot_handovers_per_video": 2.279,
+        "frac_frames_selected_0": 0.41618,
+        "frac_frames_selected_1": 0.29285,
+        "frac_frames_selected_ge2": 0.29097
+      },
+      "mapping": {
+        "tracker_outputs": 792758,
+        "idx_agree_rate": 0.99998,
+        "hungarian_fallback": 0,
+        "unmatched": 15
+      }
+    }
+  },
+  "checklist_phase3": {
+    "1_tracker_and_id_consistency": {
+      "tracker": "ByteTrack (offline, ultralytics BYTETracker on Phase 2 bboxes/scores)",
+      "preset": "adaptive_m085",
+      "config": {
+        "track_high_thresh": 0.35,
+        "track_low_thresh": 0.1,
+        "new_track_thresh": 0.45,
+        "track_buffer": 60,
+        "match_thresh": 0.85
+      },
+      "track_buffer_scaling": "track_buffer * fps / 30",
+      "tuned_on": "val/Fight subset (test split untouched)",
+      "mapping_to_original_detections": {
+        "tracker_outputs": 2452163,
+        "idx_agree_rate": 0.99997,
+        "hungarian_fallback": 0,
+        "unmatched": 63
+      },
+      "visual_checks": [
+        "tracked_outputs\\yolov8n-pose\\visual_checks\\high_idswitch_Fight0007.mp4",
+        "tracked_outputs\\yolov8n-pose\\visual_checks\\high_idswitch_Fight0029.mp4",
+        "tracked_outputs\\yolov8n-pose\\visual_checks\\high_idswitch_Fight0089.mp4",
+        "tracked_outputs\\yolov8n-pose\\visual_checks\\crowd_gt6_Fight0002.mp4",
+        "tracked_outputs\\yolov8n-pose\\visual_checks\\crowd_gt6_Fight0005.mp4",
+        "tracked_outputs\\yolov8n-pose\\visual_checks\\crowd_gt6_Fight0010.mp4",
+        "tracked_outputs\\yolov8n-pose\\visual_checks\\random_Fight0149.mp4",
+        "tracked_outputs\\yolov8n-pose\\visual_checks\\random_Fight0037.mp4",
+        "tracked_outputs\\yolov8n-pose\\visual_checks\\random_Fight0016.mp4",
+        "tracked_outputs\\yolov8n-pose\\visual_checks\\random_Fight0125.mp4"
+      ]
+    },
+    "2_id_switch_frequency": {
+      "note": "No MOT ground truth: proxy = short-gap re-entries + spatial swaps + sudden jumps.",
+      "Fight": {
+        "short_gap_reentries": 214,
+        "spatial_swaps": 19,
+        "sudden_jumps": 70,
+        "proxy_id_switches": 303,
+        "pooled_rate_per_100_active_frames": 0.0524,
+        "reentry_rate_per_100_active_frames": 0.037,
+        "swap_rate_per_100_active_frames": 0.0033,
+        "jump_rate_per_100_active_frames": 0.0121,
+        "per_video_rate_mean": 0.0551,
+        "per_video_rate_p50": 0.0,
+        "per_video_rate_p90": 0.0195
+      },
+      "NonFight": {
+        "short_gap_reentries": 35,
+        "spatial_swaps": 1,
+        "sudden_jumps": 24,
+        "proxy_id_switches": 60,
+        "pooled_rate_per_100_active_frames": 0.0156,
+        "reentry_rate_per_100_active_frames": 0.0091,
+        "swap_rate_per_100_active_frames": 0.0003,
+        "jump_rate_per_100_active_frames": 0.0063,
+        "per_video_rate_mean": 0.0139,
+        "per_video_rate_p50": 0.0,
+        "per_video_rate_p90": 0.0
+      },
+      "fight_groups": {
+        "test/Fight": {
+          "short_gap_reentries": 25,
+          "spatial_swaps": 0,
+          "sudden_jumps": 5,
+          "proxy_id_switches": 30,
+          "pooled_rate_per_100_active_frames": 0.0363,
+          "reentry_rate_per_100_active_frames": 0.0303,
+          "swap_rate_per_100_active_frames": 0.0,
+          "jump_rate_per_100_active_frames": 0.0061,
+          "per_video_rate_mean": 0.034,
+          "per_video_rate_p50": 0.0,
+          "per_video_rate_p90": 0.0
+        },
+        "train/Fight": {
+          "short_gap_reentries": 146,
+          "spatial_swaps": 11,
+          "sudden_jumps": 58,
+          "proxy_id_switches": 215,
+          "pooled_rate_per_100_active_frames": 0.0535,
+          "reentry_rate_per_100_active_frames": 0.0363,
+          "swap_rate_per_100_active_frames": 0.0027,
+          "jump_rate_per_100_active_frames": 0.0144,
+          "per_video_rate_mean": 0.0609,
+          "per_video_rate_p50": 0.0,
+          "per_video_rate_p90": 0.0181
+        },
+        "val/Fight": {
+          "short_gap_reentries": 43,
+          "spatial_swaps": 8,
+          "sudden_jumps": 7,
+          "proxy_id_switches": 58,
+          "pooled_rate_per_100_active_frames": 0.0621,
+          "reentry_rate_per_100_active_frames": 0.0461,
+          "swap_rate_per_100_active_frames": 0.0086,
+          "jump_rate_per_100_active_frames": 0.0075,
+          "per_video_rate_mean": 0.0492,
+          "per_video_rate_p50": 0.0,
+          "per_video_rate_p90": 0.046
+        }
+      }
+    },
+    "3_max_persons_and_selection": {
+      "max_persons": 2,
+      "selection": "fight_aware",
+      "individual_weights": {
+        "duration": 0.4,
+        "motion": 0.45,
+        "scale": 0.15
+      },
+      "pair_weights": {
+        "individual": 0.45,
+        "cooccurrence": 0.2,
+        "proximity": 0.35
+      },
+      "min_track_len": 5,
+      "videos_with_more_than_M_candidate_tracks": 1354
+    },
+    "4_zero_and_one_person_policy": {
+      "thresholds": {
+        "0p": "frames_ge1 < 10 or det_rate_ge1 < 0.02",
+        "1p": "frames_ge2 < 5",
+        "ge2p": "otherwise"
+      },
+      "regime_counts_by_group": {
+        "test/Fight": {
+          "0p": 7,
+          "1p": 13,
+          "ge2p": 157
+        },
+        "test/NonFight": {
+          "0p": 44,
+          "1p": 32,
+          "ge2p": 101
+        },
+        "train/Fight": {
+          "0p": 39,
+          "1p": 66,
+          "ge2p": 721
+        },
+        "train/NonFight": {
+          "0p": 186,
+          "1p": 136,
+          "ge2p": 504
+        },
+        "val/Fight": {
+          "0p": 1,
+          "1p": 12,
+          "ge2p": 164
+        },
+        "val/NonFight": {
+          "0p": 36,
+          "1p": 30,
+          "ge2p": 111
+        }
+      },
+      "train_eligible_by_group": {
+        "train/Fight": 787,
+        "train/NonFight": 640
+      },
+      "policy": "train 0p -> train_eligible=False; val/test never dropped (0p -> fallback NonFight)"
+    },
+    "5_variable_person_counts": {
+      "dense_shape": "(F, 2, 17, 3)",
+      "padding": "zeros + person_mask=False + slot_track_ids=-1",
+      "sticky_slot_hold_frames": 15,
+      "frame_fill": {
+        "slot_handovers_total": 10485,
+        "slot_handovers_per_video": 4.443,
+        "frac_frames_selected_0": 0.32983,
+        "frac_frames_selected_1": 0.2968,
+        "frac_frames_selected_ge2": 0.37336
+      }
+    }
+  }
+}

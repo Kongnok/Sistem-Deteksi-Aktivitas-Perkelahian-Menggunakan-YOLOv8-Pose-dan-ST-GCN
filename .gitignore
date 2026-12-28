@@ -1,4 +1,67 @@
-venv/
-dataset/
+# Python
 __pycache__/
-pose_outputs/yolov8n-pose/failure_cases
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.Python
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Environment & secrets
+.env
+.env.*
+
+# IDE & OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Dataset & raw media
+dataset/
+datasets/
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# Heavy pipeline outputs (keep small JSON/CSV reports trackable)
+pose_outputs/*/keypoints/
+pose_outputs/*/failure_cases/
+tracked_outputs/*/tracks/
+tracked_outputs/*/visual_checks/
+*.npz
+*.npy
+*.h5
+*.hdf5
+*.pkl
+*.pickle
+
+# Model weights, checkpoints & training logs
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.engine
+runs/
+checkpoints/
+weights/
+logs/
+wandb/
+mlruns/
