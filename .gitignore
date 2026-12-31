@@ -1,0 +1,38 @@
+# Python Environment & Cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Local AI / Editor Metadata
+.agents/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Runtime Uploads & Temporary Rendered Videos
+runtime_outputs/
+
+# Intermediate Training & Preprocessing Artifacts (Not Needed by Web App)
+phase4_windows_yolov8s_424/
+pose_outputs/
+pose_outputs_ubi_424/
+tracked_outputs/
+metadata/
+dataset/
+dataset_ubi_trimmed/
+train/
+val/
+test/
+
+# Unused Phase 5 Experiment Runs (Keep Only final424_combined & small_reg_combined)
+phase5_runs/tune_yolov8s/
+phase5_runs/abl_1person/
+phase5_runs/abl_no_velocity/
+phase5_runs/final424_rwf/
+phase5_runs/final424_ubi/
+phase5_runs/small_reg_ubi/
+phase5_runs/final424_cross_dataset_matrix.json

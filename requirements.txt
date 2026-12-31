@@ -1,0 +1,16 @@
+# PyTorch CPU (AMD Ryzen / Windows):
+# pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+torch>=2.0.0
+torchvision
+
+# Computer Vision & Inference Pipeline
+ultralytics>=8.0.0
+opencv-python>=4.6.0
+scipy>=1.10.0
+tqdm>=4.64.0
+imageio-ffmpeg>=0.5.0
+
+# Web Demo Server
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+python-multipart>=0.0.9

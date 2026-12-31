@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gelud detector — Deteksi Aktivitas Perkelahian</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      /* User-specified 4-color theme palette */
+      --cream: #FFEAD3;
+      --aqua: #BFE7EA;
+      --amber: #E89B5B;
+      --terracotta: #D46743;
+
+      /* Derived semantic tokens (WCAG AA/AAA contrast) */
+      --terracotta-deep: #B54F2E;
+      --amber-hover: #DF8C49;
+      --aqua-soft: #E5F5F6;
+      --aqua-ink: #18494D;
+      --surface: #FFF9F2;
+      --surface-pure: #FFFFFF;
+      --border: rgba(212, 103, 67, 0.22);
+      --border-strong: rgba(212, 103, 67, 0.42);
+      --ink: #221610;
+      --ink-secondary: #5B4336;
+      --ink-muted: #785D4E;
+      --ring: #D46743;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background-color: var(--cream);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-display {
+      font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+    }
+
+    .font-mono-num {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Multi-tone ambient canvas combining all 4 theme colors */
+    .canvas-bg {
+      background-color: var(--cream);
+      background-image:
+        radial-gradient(520px 360px at 14% 18%, rgba(191, 231, 234, 0.65), transparent 70%),
+        radial-gradient(540px 380px at 88% 82%, rgba(232, 155, 91, 0.34), transparent 72%),
+        radial-gradient(420px 280px at 82% 16%, rgba(212, 103, 67, 0.14), transparent 70%);
+    }
+
+    .surface-card {
+      background-color: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      box-shadow: 0 14px 36px -22px rgba(34, 22, 16, 0.22);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--amber) 0%, var(--terracotta) 100%);
+      color: #FFFFFF;
+      border: 1px solid rgba(181, 79, 46, 0.35);
+      box-shadow: 0 12px 24px -10px rgba(212, 103, 67, 0.55), 0 1px 0 rgba(255, 255, 255, 0.28) inset;
+      transition: transform 160ms ease, filter 160ms ease, box-shadow 160ms ease;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(0.96);
+      box-shadow: 0 16px 28px -10px rgba(212, 103, 67, 0.65), 0 1px 0 rgba(255, 255, 255, 0.3) inset;
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-aqua {
+      background-color: var(--aqua);
+      color: var(--aqua-ink);
+      border: 1px solid rgba(24, 73, 77, 0.18);
+      transition: background-color 160ms ease, transform 160ms ease;
+      cursor: pointer;
+    }
+
+    .btn-aqua:hover:not(:disabled) {
+      background-color: #AEDEE2;
+    }
+
+    .btn-outline {
+      background-color: rgba(255, 255, 255, 0.78);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      transition: background-color 160ms ease, border-color 160ms ease;
+      cursor: pointer;
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background-color: var(--surface-pure);
+      border-color: var(--terracotta);
+    }
+
+    .dropzone-active {
+      border-color: var(--terracotta) !important;
+      background-color: rgba(191, 231, 234, 0.38) !important;
+      box-shadow: 0 0 0 4px rgba(232, 155, 91, 0.32);
+    }
+
+    .tab-pill {
+      transition: background-color 150ms ease, color 150ms ease;
+      cursor: pointer;
+    }
+
+    .tab-pill-active {
+      background-color: var(--terracotta);
+      color: #FFFFFF;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+    }
+
+    .modal-backdrop {
+      background-color: rgba(34, 22, 16, 0.42);
+      backdrop-filter: blur(4px);
+    }
+
+    .fade-in {
+      animation: fadeUp 220ms ease-out both;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .fade-in,
+      .btn-primary,
+      .btn-aqua,
+      .btn-outline {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="canvas-bg h-dvh w-full overflow-hidden flex flex-col">
+  <!-- Compact Top Navigation (h-14, fixed height, no scroll) -->
+  <header class="h-14 shrink-0 w-full border-b border-[var(--border)] bg-[var(--cream)]/80 backdrop-blur-md z-30">
+    <div class="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-3">
+      <button
+        id="brandHomeBtn"
+        type="button"
+        class="flex items-center gap-2.5 text-left cursor-pointer rounded-lg py-1 pr-2"
+        aria-label="Kembali ke beranda Gelud detector"
+      >
+        <span
+          class="w-8 h-8 rounded-xl flex items-center justify-center shadow-sm"
+          style="background: linear-gradient(135deg, var(--amber), var(--terracotta));"
+        >
+          <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z" />
+            <circle cx="12" cy="9.5" r="1.4" />
+            <path d="M9.5 14.5l2.5-2 2.5 2" />
+          </svg>
+        </span>
+        <div class="leading-tight">
+          <div class="font-display font-extrabold text-sm sm:text-base tracking-tight text-[var(--ink)]">Gelud detector</div>
+          <div class="text-[10px] font-medium text-[var(--ink-muted)] hidden sm:block">YOLOv8s-Pose · ByteTrack · ST-GCN</div>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button
+          id="openEvalBtn"
+          type="button"
+          class="btn-outline px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5"
+        >
+          <svg class="w-3.5 h-3.5 text-[var(--terracotta)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 3v18h18" />
+            <path d="M7 15l4-4 3 3 5-6" />
+          </svg>
+          <span>Evaluasi</span>
+        </button>
+
+        <button
+          id="openSettingsBtn"
+          type="button"
+          class="btn-outline px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5"
+          aria-label="Buka pengaturan inferensi"
+        >
+          <svg class="w-3.5 h-3.5 text-[var(--ink-secondary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="6" x2="20" y2="6" />
+            <circle cx="9" cy="6" r="2" fill="white" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <circle cx="15" cy="12" r="2" fill="white" />
+            <line x1="4" y1="18" x2="20" y2="18" />
+            <circle cx="10" cy="18" r="2" fill="white" />
+          </svg>
+          <span class="hidden sm:inline">Pengaturan</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Single-Screen Viewport Stage (flex-1 min-h-0 overflow-hidden) -->
+  <main class="flex-1 min-h-0 w-full max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col overflow-hidden">
+    <!-- VIEW 1: Centered Hero Stage (Fits 100% in 1 Screen) -->
+    <section
+      id="heroSection"
+      class="h-full w-full max-w-2xl mx-auto flex flex-col items-center justify-center text-center fade-in"
+    >
+      <h1 class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight text-[var(--ink)] leading-[1.1] text-balance">
+        Deteksi Aktivitas Perkelahian
+      </h1>
+
+      <p class="mt-3 text-sm sm:text-[15px] text-[var(--ink-secondary)] leading-relaxed max-w-xl text-balance">
+        Impor rekaman video untuk mendeteksi indikasi perkelahian secara otomatis melalui ekstraksi pose tubuh
+        <strong>YOLOv8s-Pose</strong>, pelacakan <strong>ByteTrack</strong>, dan klasifikasi graf spatio-temporal
+        <strong>ST-GCN</strong>.
+      </p>
+
+      <!-- Centered Import Video Box -->
+      <div
+        id="dropZone"
+        class="mt-6 w-full max-w-md surface-card rounded-2xl border-2 border-dashed border-[var(--amber)] px-6 py-6 transition-all"
+      >
+        <input
+          id="videoInput"
+          type="file"
+          accept=".mp4,.avi,.mov,.mkv,.webm,video/*"
+          class="sr-only"
+          aria-label="Pilih file video untuk dianalisis"
+        />
+
+        <button
+          id="importBtn"
+          type="button"
+          class="btn-primary w-full sm:w-auto min-w-[224px] px-7 py-3.5 rounded-xl font-display font-bold text-base inline-flex items-center justify-center gap-2.5"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          <span>Import video</span>
+        </button>
+
+        <p class="mt-3 text-xs text-[var(--ink-muted)]">
+          atau tarik &amp; lepas video ke area ini · MP4, AVI, MOV, MKV
+        </p>
+
+        <div class="mt-3.5 pt-3 border-t border-[var(--border)] flex items-center justify-center gap-3 text-[11px] text-[var(--ink-muted)]">
+          <span>Model: <strong id="activeModelLabel" class="text-[var(--ink)]">ST-GCN Final</strong></span>
+          <span>·</span>
+          <span>Threshold: <strong id="activeThreshLabel" class="font-mono-num text-[var(--terracotta-deep)]">0.55</strong></span>
+        </div>
+      </div>
+
+      <!-- Error Banner -->
+      <div
+        id="heroError"
+        role="alert"
+        class="hidden mt-3 w-full max-w-md rounded-xl px-4 py-2.5 text-xs font-medium text-left border"
+        style="background-color: rgba(212, 103, 67, 0.14); border-color: var(--terracotta); color: var(--terracotta-deep);"
+      ></div>
+
+      <!-- Compact Sample Strip -->
+      <div class="mt-5 w-full max-w-lg">
+        <p class="text-[11px] font-medium text-[var(--ink-muted)] mb-2">
+          Atau uji cepat dengan video sampel hasil Phase 7:
+        </p>
+        <div id="sampleList" class="flex flex-wrap items-center justify-center gap-2"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: Processing Progress (Centered, Zero Scroll) -->
+    <section
+      id="processingSection"
+      class="hidden h-full w-full max-w-lg mx-auto flex flex-col items-center justify-center fade-in"
+      aria-live="polite"
+      aria-busy="true"
+    >
+      <div class="surface-card w-full rounded-2xl p-6">
+        <div class="flex items-start justify-between gap-4">
+          <div class="min-w-0">
+            <span
+              class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold"
+              style="background-color: var(--aqua); color: var(--aqua-ink);"
+            >
+              <span class="w-2 h-2 rounded-full animate-pulse" style="background-color: var(--terracotta);"></span>
+              Sedang Menganalisis
+            </span>
+            <h2 id="procFilename" class="mt-2.5 font-display font-bold text-lg text-[var(--ink)] truncate">
+              video.mp4
+            </h2>
+            <p id="procStageLabel" class="mt-0.5 text-xs text-[var(--ink-secondary)]">
+              Menyiapkan pipeline analisis...
+            </p>
+          </div>
+          <div id="procPercent" class="font-mono-num font-bold text-2xl text-[var(--terracotta)] shrink-0">
+            0%
+          </div>
+        </div>
+
+        <div class="mt-5 w-full h-3 rounded-full overflow-hidden" style="background-color: var(--cream);">
+          <div
+            id="procBar"
+            class="h-full rounded-full transition-all duration-300"
+            style="width: 4%; background: linear-gradient(90deg, var(--amber), var(--terracotta));"
+          ></div>
+        </div>
+
+        <div class="mt-5 grid grid-cols-3 gap-2.5 text-xs">
+          <div id="step1" class="rounded-xl p-3 border border-[var(--border)] bg-white/70">
+            <div class="font-semibold text-[var(--ink)]">1. Model</div>
+            <div class="text-[var(--ink-muted)] mt-0.5">YOLOv8s + ST-GCN</div>
+          </div>
+          <div id="step2" class="rounded-xl p-3 border border-[var(--border)] bg-white/70">
+            <div class="font-semibold text-[var(--ink)]">2. Analisis</div>
+            <div id="procFrames" class="font-mono-num text-[var(--ink-muted)] mt-0.5">0 frame</div>
+          </div>
+          <div id="step3" class="rounded-xl p-3 border border-[var(--border)] bg-white/70">
+            <div class="font-semibold text-[var(--ink)]">3. Render</div>
+            <div class="text-[var(--ink-muted)] mt-0.5">Video H.264</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: Detection Result Dashboard (Strict Single-Screen, Zero Scroll) -->
+    <section id="resultSection" class="hidden h-full w-full flex flex-col gap-3 overflow-hidden fade-in">
+      <!-- Top Combined Verdict + Actions Bar (shrink-0) -->
+      <div
+        id="verdictBanner"
+        class="shrink-0 rounded-2xl px-4 py-3 border flex flex-wrap items-center justify-between gap-3"
+      >
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="verdictIconWrap" class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"></div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="verdictBadge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md">STATUS</span>
+              <span id="resFilename" class="text-xs font-medium opacity-80 truncate max-w-[260px] sm:max-w-sm">sample.mp4</span>
+            </div>
+            <div id="verdictTitle" class="font-display font-extrabold text-lg sm:text-xl leading-tight mt-0.5">-</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 sm:gap-4 shrink-0">
+          <div class="text-right pr-2 border-r border-current/15">
+            <div class="text-[10px] uppercase tracking-wide opacity-75">Prob. Puncak</div>
+            <div id="metricPeak" class="font-mono-num font-bold text-xl sm:text-2xl leading-none mt-0.5">0%</div>
+          </div>
+
+          <a
+            id="downloadVideoBtn"
+            href="#"
+            download
+            class="btn-outline px-3 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span class="hidden sm:inline">Unduh MP4</span>
+          </a>
+
+          <button
+            id="importAnotherBtn"
+            type="button"
+            class="btn-primary px-3.5 py-2 rounded-xl text-xs font-display font-bold inline-flex items-center gap-1.5"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <span>Import video</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Split Workspace: Video (Left) + Chart & KPIs (Right), fills exact remaining height -->
+      <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3.5 overflow-hidden">
+        <!-- Left: Annotated Video Player -->
+        <div class="lg:col-span-7 h-full min-h-0 surface-card rounded-2xl overflow-hidden flex flex-col">
+          <div class="h-10 shrink-0 px-4 border-b border-[var(--border)] flex items-center justify-between text-xs bg-white/60">
+            <span class="font-display font-bold text-[var(--ink)]">Video Anotasi Skeleton &amp; Tracking</span>
+            <span id="resMetaBadge" class="font-mono-num text-[11px] text-[var(--ink-muted)]">-</span>
+          </div>
+          <div class="flex-1 min-h-0 bg-[#1B1411] flex items-center justify-center p-1">
+            <video
+              id="resultVideo"
+              controls
+              playsinline
+              class="w-full h-full object-contain rounded-lg"
+            ></video>
+          </div>
+        </div>
+
+        <!-- Right: Timeline Chart + 4 Compact Metrics -->
+        <div class="lg:col-span-5 h-full min-h-0 flex flex-col gap-3 overflow-hidden">
+          <!-- Timeline Chart (flex-1 min-h-0) -->
+          <div class="flex-1 min-h-0 surface-card rounded-2xl p-4 flex flex-col overflow-hidden">
+            <div class="shrink-0 flex items-center justify-between mb-2">
+              <h3 class="font-display font-bold text-xs sm:text-sm text-[var(--ink)]">Timeline Probabilitas</h3>
+              <span
+                class="text-[10px] font-semibold px-2 py-0.5 rounded-full"
+                style="background-color: var(--aqua); color: var(--aqua-ink);"
+              >
+                EMA vs Raw
+              </span>
+            </div>
+            <div class="flex-1 min-h-0 relative">
+              <canvas id="timelineChart"></canvas>
+            </div>
+          </div>
+
+          <!-- 4 Compact Metrics (shrink-0) -->
+          <div class="shrink-0 grid grid-cols-2 gap-2.5">
+            <div class="surface-card rounded-xl px-3.5 py-2.5">
+              <div class="text-[10px] font-medium text-[var(--ink-muted)]">Rata-rata Probabilitas</div>
+              <div id="metricMean" class="font-mono-num font-bold text-base text-[var(--ink)] mt-0.5">-</div>
+            </div>
+            <div class="surface-card rounded-xl px-3.5 py-2.5">
+              <div class="text-[10px] font-medium text-[var(--ink-muted)]">Window Fight</div>
+              <div id="metricFlagged" class="font-mono-num font-bold text-base text-[var(--terracotta-deep)] mt-0.5">-</div>
+            </div>
+            <div class="surface-card rounded-xl px-3.5 py-2.5">
+              <div class="text-[10px] font-medium text-[var(--ink-muted)]">Waktu / Kecepatan</div>
+              <div id="metricSpeed" class="font-mono-num font-bold text-sm text-[var(--ink)] mt-0.5">-</div>
+            </div>
+            <div class="surface-card rounded-xl px-3.5 py-2.5">
+              <div class="text-[10px] font-medium text-[var(--ink-muted)]">Latensi Pose / ST-GCN</div>
+              <div id="metricLatency" class="font-mono-num font-bold text-sm text-[var(--aqua-ink)] mt-0.5">-</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Slim Footer (h-9 shrink-0) -->
+  <footer class="h-9 shrink-0 w-full px-4 flex items-center justify-center text-[11px] text-[var(--ink-muted)] border-t border-[var(--border)] bg-[var(--cream)]/60">
+    Deteksi Aktivitas Perkelahian - Kelompok Heliocentrism
+  </footer>
+
+  <!-- MODAL: Pengaturan Inferensi (Centered, Zero Scroll) -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div id="settingsBackdrop" class="modal-backdrop fixed inset-0"></div>
+    <div class="relative z-10 w-full max-w-md bg-[var(--surface)] rounded-2xl shadow-2xl border border-[var(--border-strong)] overflow-hidden fade-in">
+      <div class="px-5 py-3.5 border-b border-[var(--border)] flex items-center justify-between bg-[var(--cream)]/70">
+        <h2 id="settingsTitle" class="font-display font-bold text-base text-[var(--ink)]">Pengaturan Inferensi</h2>
+        <button id="closeSettingsBtn" type="button" aria-label="Tutup pengaturan" class="btn-outline w-8 h-8 rounded-lg flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label for="modelSelect" class="block text-xs font-semibold text-[var(--ink)] mb-1.5">Checkpoint Model ST-GCN</label>
+          <select id="modelSelect" class="w-full rounded-xl border border-[var(--border-strong)] bg-white px-3 py-2 text-xs text-[var(--ink)]">
+            <option value="final424_combined">ST-GCN Final (Combined) — F1 82.5%</option>
+            <option value="small_reg_combined">ST-GCN Ringan (Small Reg) — Lebih cepat di CPU</option>
+          </select>
+          <p id="modelDesc" class="mt-1.5 text-[11px] text-[var(--ink-muted)]">
+            Model utama (1.20M params) — F1 82.5%, ROC-AUC 88.8%
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1">
+              <label for="threshOnRange" class="font-semibold text-[var(--ink)]">Fight ON</label>
+              <span id="threshOnVal" class="font-mono-num font-bold text-[var(--terracotta)]">0.55</span>
+            </div>
+            <input id="threshOnRange" type="range" min="0.30" max="0.85" step="0.05" value="0.55" class="w-full accent-[#D46743]" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1">
+              <label for="threshOffRange" class="font-semibold text-[var(--ink)]">Fight OFF</label>
+              <span id="threshOffVal" class="font-mono-num font-bold text-[var(--aqua-ink)]">0.40</span>
+            </div>
+            <input id="threshOffRange" type="range" min="0.15" max="0.70" step="0.05" value="0.40" class="w-full accent-[#D46743]" />
+          </div>
+        </div>
+
+        <div>
+          <label for="targetFpsSelect" class="block text-xs font-semibold text-[var(--ink)] mb-1.5">Sampling FPS</label>
+          <select id="targetFpsSelect" class="w-full rounded-xl border border-[var(--border-strong)] bg-white px-3 py-2 text-xs text-[var(--ink)]">
+            <option value="15" selected>15 FPS (Standar Training Phase 4 &amp; 7)</option>
+            <option value="10">10 FPS (Lebih cepat di CPU)</option>
+          </select>
+        </div>
+
+        <div class="rounded-xl px-3.5 py-2.5 text-xs flex items-center justify-between" style="background-color: var(--aqua); color: var(--aqua-ink);">
+          <span class="font-semibold">Perangkat Aktif</span>
+          <span id="deviceInfoText" class="font-mono-num font-semibold">CPU</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Evaluasi Model (Centered, Tabbed, Fits 1 Screen Without Scroll) -->
+  <div id="evalModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="evalTitle">
+    <div id="evalBackdrop" class="modal-backdrop fixed inset-0"></div>
+    <div class="relative z-10 w-full max-w-4xl h-[82dvh] bg-[var(--surface)] rounded-2xl shadow-2xl border border-[var(--border-strong)] flex flex-col overflow-hidden fade-in">
+      <div class="h-14 shrink-0 px-5 border-b border-[var(--border)] flex items-center justify-between gap-3 bg-[var(--cream)]/75">
+        <div class="flex items-center gap-3">
+          <h2 id="evalTitle" class="font-display font-bold text-base text-[var(--ink)]">Evaluasi Model (Phase 5 &amp; 6)</h2>
+          <div class="inline-flex p-0.5 rounded-xl bg-white/80 border border-[var(--border)] text-xs font-semibold">
+            <button id="evalTabMetrics" type="button" class="tab-pill tab-pill-active px-3 py-1 rounded-lg">Metrik &amp; Baseline</button>
+            <button id="evalTabPlots" type="button" class="tab-pill px-3 py-1 rounded-lg text-[var(--ink-secondary)]">Grafik Plot</button>
+          </div>
+        </div>
+        <button id="closeEvalBtn" type="button" aria-label="Tutup evaluasi model" class="btn-outline w-8 h-8 rounded-lg flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="evalBody" class="flex-1 min-h-0 p-5 overflow-hidden flex flex-col">
+        <p class="text-xs text-[var(--ink-muted)]">Memuat data evaluasi...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      models: [],
+      modelKey: "final424_combined",
+      threshOn: 0.55,
+      threshOff: 0.40,
+      targetFps: 15,
+      pollTimer: null,
+      chart: null,
+      evalData: null,
+      evalTab: "metrics",
+    };
+
+    const els = {
+      heroSection: document.getElementById("heroSection"),
+      processingSection: document.getElementById("processingSection"),
+      resultSection: document.getElementById("resultSection"),
+      brandHomeBtn: document.getElementById("brandHomeBtn"),
+      dropZone: document.getElementById("dropZone"),
+      videoInput: document.getElementById("videoInput"),
+      importBtn: document.getElementById("importBtn"),
+      importAnotherBtn: document.getElementById("importAnotherBtn"),
+      heroError: document.getElementById("heroError"),
+      sampleList: document.getElementById("sampleList"),
+      activeModelLabel: document.getElementById("activeModelLabel"),
+      activeThreshLabel: document.getElementById("activeThreshLabel"),
+      // Processing
+      procFilename: document.getElementById("procFilename"),
+      procStageLabel: document.getElementById("procStageLabel"),
+      procPercent: document.getElementById("procPercent"),
+      procBar: document.getElementById("procBar"),
+      procFrames: document.getElementById("procFrames"),
+      step1: document.getElementById("step1"),
+      step2: document.getElementById("step2"),
+      step3: document.getElementById("step3"),
+      // Result
+      resFilename: document.getElementById("resFilename"),
+      downloadVideoBtn: document.getElementById("downloadVideoBtn"),
+      verdictBanner: document.getElementById("verdictBanner"),
+      verdictIconWrap: document.getElementById("verdictIconWrap"),
+      verdictBadge: document.getElementById("verdictBadge"),
+      verdictTitle: document.getElementById("verdictTitle"),
+      metricPeak: document.getElementById("metricPeak"),
+      metricMean: document.getElementById("metricMean"),
+      metricFlagged: document.getElementById("metricFlagged"),
+      metricSpeed: document.getElementById("metricSpeed"),
+      metricLatency: document.getElementById("metricLatency"),
+      resMetaBadge: document.getElementById("resMetaBadge"),
+      resultVideo: document.getElementById("resultVideo"),
+      // Settings Modal
+      openSettingsBtn: document.getElementById("openSettingsBtn"),
+      closeSettingsBtn: document.getElementById("closeSettingsBtn"),
+      settingsModal: document.getElementById("settingsModal"),
+      settingsBackdrop: document.getElementById("settingsBackdrop"),
+      modelSelect: document.getElementById("modelSelect"),
+      modelDesc: document.getElementById("modelDesc"),
+      threshOnRange: document.getElementById("threshOnRange"),
+      threshOnVal: document.getElementById("threshOnVal"),
+      threshOffRange: document.getElementById("threshOffRange"),
+      threshOffVal: document.getElementById("threshOffVal"),
+      targetFpsSelect: document.getElementById("targetFpsSelect"),
+      deviceInfoText: document.getElementById("deviceInfoText"),
+      // Eval Modal
+      openEvalBtn: document.getElementById("openEvalBtn"),
+      closeEvalBtn: document.getElementById("closeEvalBtn"),
+      evalModal: document.getElementById("evalModal"),
+      evalBackdrop: document.getElementById("evalBackdrop"),
+      evalBody: document.getElementById("evalBody"),
+      evalTabMetrics: document.getElementById("evalTabMetrics"),
+      evalTabPlots: document.getElementById("evalTabPlots"),
+    };
+
+    function showView(view) {
+      els.heroSection.classList.toggle("hidden", view !== "hero");
+      els.processingSection.classList.toggle("hidden", view !== "processing");
+      els.resultSection.classList.toggle("hidden", view !== "result");
+      if (view !== "result") {
+        els.resultVideo.pause();
+      }
+    }
+
+    function showHeroError(msg) {
+      if (!msg) {
+        els.heroError.classList.add("hidden");
+        els.heroError.textContent = "";
+        return;
+      }
+      els.heroError.textContent = msg;
+      els.heroError.classList.remove("hidden");
+    }
+
+    function updateSettingsLabels() {
+      const m = state.models.find((x) => x.key === state.modelKey);
+      els.activeModelLabel.textContent = m ? m.name.replace(" (Combined)", "") : "ST-GCN Final";
+      if (m) els.modelDesc.textContent = m.description;
+      els.activeThreshLabel.textContent = state.threshOn.toFixed(2);
+      els.threshOnVal.textContent = state.threshOn.toFixed(2);
+      els.threshOffVal.textContent = state.threshOff.toFixed(2);
+    }
+
+    async function loadAppInfo() {
+      try {
+        const res = await fetch("/api/info");
+        const data = await res.json();
+        state.models = data.models || [];
+        els.deviceInfoText.textContent = `${data.device.toUpperCase()} (${data.cpu_threads} threads)`;
+        updateSettingsLabels();
+      } catch (e) {
+        els.deviceInfoText.textContent = "CPU";
+      }
+    }
+
+    async function loadSamples() {
+      try {
+        const res = await fetch("/api/samples");
+        const samples = await res.json();
+        els.sampleList.innerHTML = "";
+        samples.forEach((s) => {
+          const isFight = s.final_state === "Fight";
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className =
+            "btn-outline px-3 py-1.5 rounded-full text-xs font-medium inline-flex items-center gap-1.5";
+          btn.innerHTML = `
+            <span class="w-2 h-2 rounded-full" style="background-color: ${isFight ? "var(--terracotta)" : "#2C8A8E"}"></span>
+            <span>${s.title}</span>
+          `;
+          btn.addEventListener("click", () => openSample(s.id, btn));
+          els.sampleList.appendChild(btn);
+        });
+      } catch (e) {
+        // Ignore if samples unavailable
+      }
+    }
+
+    async function openSample(sampleId, triggerBtn) {
+      showHeroError("");
+      if (triggerBtn) {
+        triggerBtn.disabled = true;
+        triggerBtn.setAttribute("aria-busy", "true");
+      }
+      try {
+        const res = await fetch(`/api/samples/${sampleId}`);
+        if (!res.ok) throw new Error("Gagal memuat video sampel.");
+        const data = await res.json();
+        renderResult(data);
+      } catch (err) {
+        showHeroError(err.message || "Gagal memuat sampel.");
+      } finally {
+        if (triggerBtn) {
+          triggerBtn.disabled = false;
+          triggerBtn.removeAttribute("aria-busy");
+        }
+      }
+    }
+
+    async function handleFileSelected(file) {
+      if (!file) return;
+      showHeroError("");
+
+      const form = new FormData();
+      form.append("file", file);
+      form.append("model_key", state.modelKey);
+      form.append("thresh_on", String(state.threshOn));
+      form.append("thresh_off", String(state.threshOff));
+      form.append("target_fps", String(state.targetFps));
+
+      els.procFilename.textContent = file.name;
+      els.procStageLabel.textContent = "Mengunggah video ke server lokal...";
+      els.procPercent.textContent = "2%";
+      els.procBar.style.width = "4%";
+      els.procFrames.textContent = "0 frame";
+      highlightStep(1);
+      showView("processing");
+
+      try {
+        const res = await fetch("/api/analyze", { method: "POST", body: form });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Gagal memulai analisis video.");
+        pollJob(data.job_id);
+      } catch (err) {
+        showView("hero");
+        showHeroError(err.message || "Terjadi kesalahan saat mengunggah video.");
+      }
+    }
+
+    function highlightStep(activeIdx) {
+      [els.step1, els.step2, els.step3].forEach((el, idx) => {
+        const active = idx + 1 === activeIdx;
+        el.style.borderColor = active ? "var(--terracotta)" : "var(--border)";
+        el.style.backgroundColor = active ? "var(--aqua-soft)" : "rgba(255,255,255,0.7)";
+      });
+    }
+
+    function pollJob(jobId) {
+      if (state.pollTimer) clearInterval(state.pollTimer);
+      state.pollTimer = setInterval(async () => {
+        try {
+          const res = await fetch(`/api/status/${jobId}`);
+          const job = await res.json();
+          if (!res.ok) throw new Error(job.detail || "Status job gagal dibaca.");
+
+          const pct = Math.max(2, Math.min(100, Number(job.progress || 0)));
+          els.procPercent.textContent = `${pct}%`;
+          els.procBar.style.width = `${pct}%`;
+          els.procStageLabel.textContent = job.stage_label || "Memproses...";
+
+          if (job.total_frames > 0) {
+            els.procFrames.textContent = `${job.processed_frames || 0} / ${job.total_frames}`;
+          }
+
+          if (job.stage === "loading_models" || job.stage === "queued") highlightStep(1);
+          else if (job.stage === "analyzing") highlightStep(2);
+          else if (job.stage === "encoding" || job.stage === "done") highlightStep(3);
+
+          if (job.status === "completed" && job.result) {
+            clearInterval(state.pollTimer);
+            state.pollTimer = null;
+            renderResult(job.result);
+          } else if (job.status === "failed") {
+            clearInterval(state.pollTimer);
+            state.pollTimer = null;
+            showView("hero");
+            showHeroError(job.error || "Analisis video gagal.");
+          }
+        } catch (err) {
+          clearInterval(state.pollTimer);
+          state.pollTimer = null;
+          showView("hero");
+          showHeroError(err.message || "Koneksi ke server terputus.");
+        }
+      }, 650);
+    }
+
+    function renderResult(data) {
+      const isFight = data.final_state === "Fight";
+      els.resFilename.textContent = data.filename || "video.mp4";
+      els.downloadVideoBtn.href = data.video_url;
+      els.resMetaBadge.textContent = `${data.source_frames || 0} frame · ${data.src_fps || 30} FPS`;
+
+      // Verdict Banner themed with #D46743 (Fight) vs #BFE7EA (Safe)
+      if (isFight) {
+        els.verdictBanner.style.backgroundColor = "rgba(212, 103, 67, 0.14)";
+        els.verdictBanner.style.borderColor = "var(--terracotta)";
+        els.verdictBanner.style.color = "#8A3318";
+        els.verdictIconWrap.style.backgroundColor = "var(--terracotta)";
+        els.verdictIconWrap.style.color = "#FFFFFF";
+        els.verdictBadge.style.backgroundColor = "var(--terracotta)";
+        els.verdictBadge.style.color = "#FFFFFF";
+      } else {
+        els.verdictBanner.style.backgroundColor = "rgba(191, 231, 234, 0.72)";
+        els.verdictBanner.style.borderColor = "rgba(24, 73, 77, 0.28)";
+        els.verdictBanner.style.color = "var(--aqua-ink)";
+        els.verdictIconWrap.style.backgroundColor = "var(--aqua-ink)";
+        els.verdictIconWrap.style.color = "#FFFFFF";
+        els.verdictBadge.style.backgroundColor = "var(--aqua-ink)";
+        els.verdictBadge.style.color = "#FFFFFF";
+      }
+
+      els.verdictIconWrap.innerHTML = isFight
+        ? `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`
+        : `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`;
+
+      els.verdictBadge.textContent = isFight ? "FIGHT" : "NON-FIGHT";
+      els.verdictTitle.textContent = isFight ? "Perkelahian Terdeteksi" : "Tidak Ada Perkelahian";
+
+      els.metricPeak.textContent = `${(Number(data.peak_smooth_prob || 0) * 100).toFixed(1)}%`;
+      els.metricMean.textContent = `${(Number(data.mean_smooth_prob || 0) * 100).toFixed(1)}%`;
+      els.metricFlagged.textContent = `${data.fight_frames_flagged || 0} / ${data.stgcn_calls || 0}`;
+      els.metricSpeed.textContent = `${data.wall_sec || 0}s · ${data.effective_video_fps || 0} FPS`;
+
+      const lat = data.latency_ms_per_sampled_frame || {};
+      els.metricLatency.textContent = `${lat.pose_yolov8s ?? 0}ms / ${lat.stgcn_per_call ?? 0}ms`;
+
+      els.resultVideo.src = data.video_url;
+      els.resultVideo.load();
+
+      showView("result");
+      requestAnimationFrame(() => {
+        renderTimelineChart(data.timeline || [], Number(data.thresh_on || 0.55));
+      });
+    }
+
+    function renderTimelineChart(timeline, threshOn) {
+      const ctx = document.getElementById("timelineChart").getContext("2d");
+      if (state.chart) state.chart.destroy();
+
+      const labels = timeline.map((p) => `${p.time_sec}s`);
+      const smooth = timeline.map((p) => +(p.smooth_prob * 100).toFixed(1));
+      const raw = timeline.map((p) => +(p.raw_prob * 100).toFixed(1));
+      const threshLine = timeline.map(() => +(threshOn * 100).toFixed(1));
+
+      state.chart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Probabilitas (EMA)",
+              data: smooth,
+              borderColor: "#D46743",
+              backgroundColor: "rgba(232, 155, 91, 0.30)",
+              borderWidth: 2.4,
+              fill: true,
+              tension: 0.32,
+              pointRadius: 2,
+              pointHoverRadius: 4.5,
+            },
+            {
+              label: "Raw ST-GCN",
+              data: raw,
+              borderColor: "#4F9BA1",
+              borderWidth: 1.5,
+              borderDash: [4, 4],
+              fill: false,
+              tension: 0.2,
+              pointRadius: 0,
+            },
+            {
+              label: `Threshold (${Math.round(threshOn * 100)}%)`,
+              data: threshLine,
+              borderColor: "rgba(181, 79, 46, 0.65)",
+              borderWidth: 1.2,
+              borderDash: [6, 4],
+              fill: false,
+              pointRadius: 0,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: {
+              position: "bottom",
+              labels: { boxWidth: 10, padding: 10, font: { size: 10, family: "Inter" }, color: "#5B4336" },
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y}%`,
+              },
+            },
+          },
+          scales: {
+            y: {
+              min: 0,
+              max: 100,
+              ticks: { callback: (v) => `${v}%`, font: { size: 10 }, color: "#785D4E" },
+              grid: { color: "rgba(212, 103, 67, 0.12)" },
+            },
+            x: {
+              ticks: { maxTicksLimit: 6, font: { size: 10 }, color: "#785D4E" },
+              grid: { display: false },
+            },
+          },
+        },
+      });
+    }
+
+    async function loadEvaluation() {
+      if (!state.evalData) {
+        try {
+          const res = await fetch("/api/evaluation");
+          state.evalData = await res.json();
+        } catch (e) {
+          els.evalBody.innerHTML = `<p class="text-xs text-[var(--terracotta-deep)]">Gagal memuat ringkasan evaluasi.</p>`;
+          return;
+        }
+      }
+      renderEvalTab();
+    }
+
+    function renderEvalTab() {
+      const data = state.evalData;
+      if (!data) return;
+
+      els.evalTabMetrics.classList.toggle("tab-pill-active", state.evalTab === "metrics");
+      els.evalTabMetrics.classList.toggle("text-[var(--ink-secondary)]", state.evalTab !== "metrics");
+      els.evalTabPlots.classList.toggle("tab-pill-active", state.evalTab === "plots");
+      els.evalTabPlots.classList.toggle("text-[var(--ink-secondary)]", state.evalTab !== "plots");
+
+      if (state.evalTab === "metrics") {
+        const mFinal = data.models.final424_combined.clip_test_fallback;
+        const mSmall = data.models.small_reg_combined.clip_test_fallback;
+        const bRgb = data.baselines.rgb_motion_energy.test_pooled;
+        const bSpd = data.baselines.skeleton_mean_speed.test_pooled;
+        const pct = (v) => `${(v * 100).toFixed(1)}%`;
+
+        els.evalBody.innerHTML = `
+          <div class="h-full flex flex-col justify-between gap-4">
+            <div class="grid grid-cols-4 gap-3 shrink-0">
+              <div class="rounded-xl p-3.5 border border-[var(--border)] bg-[var(--cream)]/70">
+                <div class="text-[11px] text-[var(--ink-muted)]">Accuracy</div>
+                <div class="font-mono-num font-bold text-2xl text-[var(--ink)] mt-0.5">${pct(mFinal.accuracy)}</div>
+              </div>
+              <div class="rounded-xl p-3.5 border border-[var(--border)] bg-[var(--cream)]/70">
+                <div class="text-[11px] text-[var(--ink-muted)]">F1-Score</div>
+                <div class="font-mono-num font-bold text-2xl text-[var(--ink)] mt-0.5">${pct(mFinal.f1)}</div>
+              </div>
+              <div class="rounded-xl p-3.5 border border-[var(--border)]" style="background-color: var(--aqua-soft);">
+                <div class="text-[11px] text-[var(--aqua-ink)]">Recall (Fight)</div>
+                <div class="font-mono-num font-bold text-2xl text-[var(--aqua-ink)] mt-0.5">${pct(mFinal.recall)}</div>
+              </div>
+              <div class="rounded-xl p-3.5 border border-[var(--terracotta)]/40 bg-[var(--amber)]/20">
+                <div class="text-[11px] text-[var(--terracotta-deep)]">ROC-AUC</div>
+                <div class="font-mono-num font-bold text-2xl text-[var(--terracotta-deep)] mt-0.5">${pct(mFinal.roc_auc)}</div>
+              </div>
+            </div>
+
+            <div class="flex-1 min-h-0 flex flex-col">
+              <h3 class="font-display font-bold text-xs text-[var(--ink)] mb-2">Perbandingan ST-GCN vs Baseline (484 klip Test Set: RWF-2000 + UBI-Fights)</h3>
+              <div class="rounded-xl border border-[var(--border)] overflow-hidden bg-white">
+                <table class="w-full text-xs text-left">
+                  <thead class="bg-[var(--cream)]/70 text-[var(--ink-secondary)] border-b border-[var(--border)]">
+                    <tr>
+                      <th class="px-4 py-2.5 font-semibold">Metode</th>
+                      <th class="px-3 py-2.5 font-semibold">Accuracy</th>
+                      <th class="px-3 py-2.5 font-semibold">Precision</th>
+                      <th class="px-3 py-2.5 font-semibold">Recall</th>
+                      <th class="px-3 py-2.5 font-semibold">F1-Score</th>
+                      <th class="px-3 py-2.5 font-semibold">ROC-AUC</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-[var(--border)] font-mono-num">
+                    <tr class="bg-[var(--cream)]/45 font-semibold">
+                      <td class="px-4 py-2.5 font-sans text-[var(--ink)]">ST-GCN Final (Combined)</td>
+                      <td class="px-3 py-2.5">${pct(mFinal.accuracy)}</td>
+                      <td class="px-3 py-2.5">${pct(mFinal.precision)}</td>
+                      <td class="px-3 py-2.5">${pct(mFinal.recall)}</td>
+                      <td class="px-3 py-2.5">${pct(mFinal.f1)}</td>
+                      <td class="px-3 py-2.5 text-[var(--terracotta-deep)]">${pct(mFinal.roc_auc)}</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-2.5 font-sans text-[var(--ink)]">ST-GCN Ringan (Small Reg)</td>
+                      <td class="px-3 py-2.5">${pct(mSmall.accuracy)}</td>
+                      <td class="px-3 py-2.5">${pct(mSmall.precision)}</td>
+                      <td class="px-3 py-2.5">${pct(mSmall.recall)}</td>
+                      <td class="px-3 py-2.5">${pct(mSmall.f1)}</td>
+                      <td class="px-3 py-2.5">${pct(mSmall.roc_auc)}</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-2.5 font-sans text-[var(--ink-secondary)]">Baseline: Skeleton Mean Speed</td>
+                      <td class="px-3 py-2.5">${pct(bSpd.accuracy)}</td>
+                      <td class="px-3 py-2.5">${pct(bSpd.precision)}</td>
+                      <td class="px-3 py-2.5">${pct(bSpd.recall)}</td>
+                      <td class="px-3 py-2.5">${pct(bSpd.f1)}</td>
+                      <td class="px-3 py-2.5">${pct(bSpd.roc_auc)}</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-2.5 font-sans text-[var(--ink-secondary)]">Baseline: RGB Motion Energy</td>
+                      <td class="px-3 py-2.5">${pct(bRgb.accuracy)}</td>
+                      <td class="px-3 py-2.5">${pct(bRgb.precision)}</td>
+                      <td class="px-3 py-2.5">${pct(bRgb.recall)}</td>
+                      <td class="px-3 py-2.5">${pct(bRgb.f1)}</td>
+                      <td class="px-3 py-2.5">${pct(bRgb.roc_auc)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="shrink-0 rounded-xl px-4 py-2.5 text-xs flex items-center justify-between" style="background-color: var(--aqua); color: var(--aqua-ink);">
+              <span><strong>Kesimpulan:</strong> ST-GCN mengungguli baseline RGB Motion Energy (+15.5% F1) dan Skeleton Speed (+10.1% F1).</span>
+              <span class="font-mono-num font-bold">TP ${mFinal.tp} · TN ${mFinal.tn}</span>
+            </div>
+          </div>
+        `;
+      } else {
+        els.evalBody.innerHTML = `
+          <div class="h-full grid grid-cols-2 grid-rows-2 gap-3 overflow-hidden">
+            <figure class="rounded-xl border border-[var(--border)] bg-white flex flex-col overflow-hidden min-h-0">
+              <div class="flex-1 min-h-0 flex items-center justify-center p-1.5">
+                <img src="${data.plots.confusion_matrix}" alt="Confusion Matrix" class="max-h-full max-w-full object-contain" />
+              </div>
+              <figcaption class="shrink-0 px-3 py-1.5 text-[11px] font-medium text-[var(--ink-secondary)] border-t border-[var(--border)] bg-[var(--cream)]/40">Confusion Matrix</figcaption>
+            </figure>
+            <figure class="rounded-xl border border-[var(--border)] bg-white flex flex-col overflow-hidden min-h-0">
+              <div class="flex-1 min-h-0 flex items-center justify-center p-1.5">
+                <img src="${data.plots.roc_pr}" alt="ROC & PR Curve" class="max-h-full max-w-full object-contain" />
+              </div>
+              <figcaption class="shrink-0 px-3 py-1.5 text-[11px] font-medium text-[var(--ink-secondary)] border-t border-[var(--border)] bg-[var(--cream)]/40">ROC &amp; Precision-Recall Curve</figcaption>
+            </figure>
+            <figure class="rounded-xl border border-[var(--border)] bg-white flex flex-col overflow-hidden min-h-0">
+              <div class="flex-1 min-h-0 flex items-center justify-center p-1.5">
+                <img src="${data.plots.baseline_comparison}" alt="Perbandingan Baseline" class="max-h-full max-w-full object-contain" />
+              </div>
+              <figcaption class="shrink-0 px-3 py-1.5 text-[11px] font-medium text-[var(--ink-secondary)] border-t border-[var(--border)] bg-[var(--cream)]/40">Perbandingan Baseline</figcaption>
+            </figure>
+            <figure class="rounded-xl border border-[var(--border)] bg-white flex flex-col overflow-hidden min-h-0">
+              <div class="flex-1 min-h-0 flex items-center justify-center p-1.5">
+                <img src="${data.plots.curves}" alt="Kurva Training" class="max-h-full max-w-full object-contain" />
+              </div>
+              <figcaption class="shrink-0 px-3 py-1.5 text-[11px] font-medium text-[var(--ink-secondary)] border-t border-[var(--border)] bg-[var(--cream)]/40">Kurva Training &amp; Validasi</figcaption>
+            </figure>
+          </div>
+        `;
+      }
+    }
+
+    // Event bindings
+    els.importBtn.addEventListener("click", () => els.videoInput.click());
+    els.importAnotherBtn.addEventListener("click", () => {
+      els.videoInput.value = "";
+      showView("hero");
+    });
+    els.brandHomeBtn.addEventListener("click", () => {
+      if (!state.pollTimer) showView("hero");
+    });
+    els.videoInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) handleFileSelected(file);
+    });
+
+    ["dragenter", "dragover"].forEach((evt) => {
+      els.dropZone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        els.dropZone.classList.add("dropzone-active");
+      });
+    });
+    ["dragleave", "drop"].forEach((evt) => {
+      els.dropZone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        els.dropZone.classList.remove("dropzone-active");
+      });
+    });
+    els.dropZone.addEventListener("drop", (e) => {
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) handleFileSelected(file);
+    });
+
+    // Modals
+    const toggleModal = (el, open) => el.classList.toggle("hidden", !open);
+    els.openSettingsBtn.addEventListener("click", () => toggleModal(els.settingsModal, true));
+    els.closeSettingsBtn.addEventListener("click", () => toggleModal(els.settingsModal, false));
+    els.settingsBackdrop.addEventListener("click", () => toggleModal(els.settingsModal, false));
+
+    els.modelSelect.addEventListener("change", (e) => {
+      state.modelKey = e.target.value;
+      updateSettingsLabels();
+    });
+    els.threshOnRange.addEventListener("input", (e) => {
+      state.threshOn = parseFloat(e.target.value);
+      if (state.threshOff >= state.threshOn) {
+        state.threshOff = Math.max(0.15, +(state.threshOn - 0.10).toFixed(2));
+        els.threshOffRange.value = String(state.threshOff);
+      }
+      updateSettingsLabels();
+    });
+    els.threshOffRange.addEventListener("input", (e) => {
+      state.threshOff = parseFloat(e.target.value);
+      if (state.threshOff >= state.threshOn) {
+        state.threshOn = Math.min(0.85, +(state.threshOff + 0.10).toFixed(2));
+        els.threshOnRange.value = String(state.threshOn);
+      }
+      updateSettingsLabels();
+    });
+    els.targetFpsSelect.addEventListener("change", (e) => {
+      state.targetFps = parseFloat(e.target.value);
+    });
+
+    els.openEvalBtn.addEventListener("click", () => {
+      toggleModal(els.evalModal, true);
+      loadEvaluation();
+    });
+    els.closeEvalBtn.addEventListener("click", () => toggleModal(els.evalModal, false));
+    els.evalBackdrop.addEventListener("click", () => toggleModal(els.evalModal, false));
+    els.evalTabMetrics.addEventListener("click", () => {
+      state.evalTab = "metrics";
+      renderEvalTab();
+    });
+    els.evalTabPlots.addEventListener("click", () => {
+      state.evalTab = "plots";
+      renderEvalTab();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        toggleModal(els.settingsModal, false);
+        toggleModal(els.evalModal, false);
+      }
+    });
+
+    loadAppInfo();
+    loadSamples();
+  </script>
+</body>
+</html>
