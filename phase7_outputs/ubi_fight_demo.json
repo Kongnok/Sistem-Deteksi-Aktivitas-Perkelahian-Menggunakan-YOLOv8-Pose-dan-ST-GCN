@@ -1,0 +1,177 @@
+{
+  "input": "C:\\Users\\ASUS\\Kuliah\\Compvis\\TA\\sandbox\\dataset_ubi_trimmed\\test\\Fight\\F_100_1_2_0_0.mp4",
+  "source_frames": 150,
+  "sampled_frames": 75,
+  "stride": 2,
+  "src_fps": 30.0,
+  "stgcn_calls": 22,
+  "wall_sec": 4.42,
+  "effective_video_fps": 33.94,
+  "sampled_fps": 18.23,
+  "latency_ms_per_sampled_frame": {
+    "pose_yolov8s": 51.9,
+    "bytetrack": 0.76,
+    "features_per_call": 0.45,
+    "stgcn_per_call": 7.02
+  },
+  "peak_smooth_prob": 0.9177,
+  "mean_smooth_prob": 0.8246,
+  "fight_frames_flagged": 22,
+  "final_state": "Fight",
+  "timeline": [
+    {
+      "frame": 62,
+      "time_sec": 2.067,
+      "raw_prob": 0.8638,
+      "smooth_prob": 0.8638,
+      "state": "Fight"
+    },
+    {
+      "frame": 66,
+      "time_sec": 2.2,
+      "raw_prob": 0.9649,
+      "smooth_prob": 0.8941,
+      "state": "Fight"
+    },
+    {
+      "frame": 70,
+      "time_sec": 2.333,
+      "raw_prob": 0.743,
+      "smooth_prob": 0.8488,
+      "state": "Fight"
+    },
+    {
+      "frame": 74,
+      "time_sec": 2.467,
+      "raw_prob": 0.9697,
+      "smooth_prob": 0.885,
+      "state": "Fight"
+    },
+    {
+      "frame": 78,
+      "time_sec": 2.6,
+      "raw_prob": 0.5986,
+      "smooth_prob": 0.7991,
+      "state": "Fight"
+    },
+    {
+      "frame": 82,
+      "time_sec": 2.733,
+      "raw_prob": 0.9343,
+      "smooth_prob": 0.8397,
+      "state": "Fight"
+    },
+    {
+      "frame": 86,
+      "time_sec": 2.867,
+      "raw_prob": 0.3557,
+      "smooth_prob": 0.6945,
+      "state": "Fight"
+    },
+    {
+      "frame": 90,
+      "time_sec": 3.0,
+      "raw_prob": 0.935,
+      "smooth_prob": 0.7666,
+      "state": "Fight"
+    },
+    {
+      "frame": 94,
+      "time_sec": 3.133,
+      "raw_prob": 0.4409,
+      "smooth_prob": 0.6689,
+      "state": "Fight"
+    },
+    {
+      "frame": 98,
+      "time_sec": 3.267,
+      "raw_prob": 0.9452,
+      "smooth_prob": 0.7518,
+      "state": "Fight"
+    },
+    {
+      "frame": 102,
+      "time_sec": 3.4,
+      "raw_prob": 0.5154,
+      "smooth_prob": 0.6809,
+      "state": "Fight"
+    },
+    {
+      "frame": 106,
+      "time_sec": 3.533,
+      "raw_prob": 0.9711,
+      "smooth_prob": 0.7679,
+      "state": "Fight"
+    },
+    {
+      "frame": 110,
+      "time_sec": 3.667,
+      "raw_prob": 0.8124,
+      "smooth_prob": 0.7813,
+      "state": "Fight"
+    },
+    {
+      "frame": 114,
+      "time_sec": 3.8,
+      "raw_prob": 0.9637,
+      "smooth_prob": 0.836,
+      "state": "Fight"
+    },
+    {
+      "frame": 118,
+      "time_sec": 3.933,
+      "raw_prob": 0.94,
+      "smooth_prob": 0.8672,
+      "state": "Fight"
+    },
+    {
+      "frame": 122,
+      "time_sec": 4.067,
+      "raw_prob": 0.9017,
+      "smooth_prob": 0.8776,
+      "state": "Fight"
+    },
+    {
+      "frame": 126,
+      "time_sec": 4.2,
+      "raw_prob": 0.8365,
+      "smooth_prob": 0.8652,
+      "state": "Fight"
+    },
+    {
+      "frame": 130,
+      "time_sec": 4.333,
+      "raw_prob": 0.8672,
+      "smooth_prob": 0.8658,
+      "state": "Fight"
+    },
+    {
+      "frame": 134,
+      "time_sec": 4.467,
+      "raw_prob": 0.9101,
+      "smooth_prob": 0.8791,
+      "state": "Fight"
+    },
+    {
+      "frame": 138,
+      "time_sec": 4.6,
+      "raw_prob": 0.911,
+      "smooth_prob": 0.8887,
+      "state": "Fight"
+    },
+    {
+      "frame": 142,
+      "time_sec": 4.733,
+      "raw_prob": 0.9327,
+      "smooth_prob": 0.9019,
+      "state": "Fight"
+    },
+    {
+      "frame": 146,
+      "time_sec": 4.867,
+      "raw_prob": 0.9547,
+      "smooth_prob": 0.9177,
+      "state": "Fight"
+    }
+  ]
+}

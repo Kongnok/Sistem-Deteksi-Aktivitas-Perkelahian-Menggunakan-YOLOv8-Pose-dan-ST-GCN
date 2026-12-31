@@ -1,0 +1,53 @@
+{
+  "script": "skeleton_preprocessor.py",
+  "args": {
+    "input": "tracked_outputs/yolov8s-pose_424",
+    "output": "phase4_windows_yolov8s_424",
+    "video_root": "dataset",
+    "T": 32,
+    "target_fps": 15.0,
+    "sample_stride": 0,
+    "train_hop": 8,
+    "eval_hop": 6,
+    "max_windows_per_clip": 8,
+    "zero_person_weight": 0.5,
+    "include_train_ineligible": false,
+    "include_bones": true,
+    "include_proximity": false,
+    "spatial_norm": "centered",
+    "velocity_clip": 0.5,
+    "dtype": "float32",
+    "save_visuals": 8,
+    "verify_augmentations": true,
+    "limit": 0,
+    "exclude_list": "metadata/exclude_leaks.txt",
+    "skip_existing": false
+  },
+  "shape_per_split": {
+    "train": [
+      8946,
+      8,
+      32,
+      17,
+      2
+    ],
+    "val": [
+      1932,
+      8,
+      32,
+      17,
+      2
+    ],
+    "test": [
+      3856,
+      8,
+      32,
+      17,
+      2
+    ]
+  },
+  "skipped_external": 0,
+  "skipped_excluded": 9,
+  "elapsed_sec": 21.62,
+  "report": "phase4_windows_yolov8s_424\\preprocess_report.json"
+}

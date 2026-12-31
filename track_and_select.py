@@ -111,7 +111,7 @@ SUMMARY_FIELDNAMES = [
     "max_persons_detected", "mean_persons_detected",
     "total_detections", "tracked_detections", "track_coverage", "active_frames",
     "unique_track_ids", "churn_ratio", "id_birth_rate",
-    "short_gap_reentries", "spatial_swaps", "sudden_jumps",
+    "short_gap_reentries", "spatial_swaps", "sudden_jumps", "frames_interpolated",
     "proxy_id_switches", "proxy_id_switch_rate",
     "track_len_mean", "track_len_p10", "track_len_p50", "track_len_p90", "track_len_max",
     "track_len_ratio_mean", "track_len_ratio_p50", "track_len_ratio_max",
@@ -528,6 +528,68 @@ class Selector:
         return float(np.mean([self.pair_score(cand, o) for o in occ]))
 
 
+def interpolate_slot_gaps(
+    sel_k: np.ndarray,
+    sel_kp: np.ndarray,
+    sel_v: np.ndarray,
+    sel_b: np.ndarray,
+    sel_s: np.ndarray,
+    slot_ids: np.ndarray,
+    person_mask: np.ndarray,
+    max_gap: int = 5,
+    min_kpts: int = 4,
+    kpt_conf: float = 0.25,
+) -> np.ndarray:
+    """Fill short 1..``max_gap`` frame detection drops along a consistent ``slot_track_ids``.
+
+    Only gaps bracketed by the SAME non-negative track ID in the same person slot
+    are filled, so we never interpolate across a person swap or slot handover.
+    Interpolated keypoints/boxes are linear in time; validity flags require at
+    least ``min_kpts`` joints with confidence >= ``kpt_conf``. Returns a boolean
+    ``(T, M)`` mask marking filled slots (saved as ``interpolated_mask`` in NPZ).
+    """
+    T, M, V, _ = sel_k.shape
+    interp = np.zeros((T, M), dtype=bool)
+    if max_gap <= 0 or T < 3:
+        return interp
+    for m in range(M):
+        t = 0
+        while t < T:
+            if person_mask[t, m]:
+                t += 1
+                continue
+            start = t
+            while t < T and not person_mask[t, m]:
+                t += 1
+            end = t
+            gap = end - start
+            if gap <= 0 or gap > max_gap or start == 0 or end >= T:
+                continue
+            tid_l, tid_r = int(slot_ids[start - 1, m]), int(slot_ids[end, m])
+            if tid_l < 0 or tid_l != tid_r:
+                continue
+            alpha = (np.arange(1, gap + 1, dtype=np.float32) / (gap + 1))[:, None]
+            k_l, k_r = sel_k[start - 1, m], sel_k[end, m]
+            kp_l, kp_r = sel_kp[start - 1, m], sel_kp[end, m]
+            b_l, b_r = sel_b[start - 1, m], sel_b[end, m]
+            s_l, s_r = float(sel_s[start - 1, m]), float(sel_s[end, m])
+            for i, off in enumerate(range(start, end)):
+                a = float(alpha[i, 0])
+                cand_kp = (1 - a) * kp_l + a * kp_r
+                valid_j = sel_v[start - 1, m] & sel_v[end, m] & (cand_kp[:, 2] >= kpt_conf)
+                if int(valid_j.sum()) < min_kpts:
+                    continue
+                sel_kp[off, m] = cand_kp
+                sel_k[off, m] = (1 - a) * k_l + a * k_r
+                sel_v[off, m] = valid_j
+                sel_b[off, m] = (1 - a) * b_l + a * b_r
+                sel_s[off, m] = (1 - a) * s_l + a * s_r
+                person_mask[off, m] = True
+                slot_ids[off, m] = tid_l
+                interp[off, m] = True
+    return interp
+
+
 def assign_slots(
     selector: Selector,
     primaries: List[int],
@@ -690,18 +752,34 @@ def process_video(task: Dict) -> Dict:
         filled = det_map >= 0
         safe = np.where(filled, det_map, 0)
 
-        def gather(arr, fill_shape):
+        # Short-gap interpolation along slot_track_ids (before gather/saving).
+        # No interpolation across slot handovers or different track IDs.
+        gather_src = {
+            "k": kpts, "kp": kpts_proc, "v": kvalid, "b": bboxes, "s": scores,
+        }
+
+        def _gather_raw(arr, fill_shape):
             if arr.shape[0] == 0:
                 return np.zeros((num_frames, m) + fill_shape, dtype=arr.dtype)
             out = arr[safe]
             out[~filled] = 0
             return out
 
-        sel_k = gather(kpts, (17, 3))
-        sel_kp = gather(kpts_proc, (17, 3))
-        sel_v = gather(kvalid, (17,))
-        sel_b = gather(bboxes, (4,))
-        sel_s = gather(scores, ())
+        raw_k = _gather_raw(gather_src["k"], (17, 3)).astype(np.float32)
+        raw_kp = _gather_raw(gather_src["kp"], (17, 3)).astype(np.float32)
+        raw_v = _gather_raw(gather_src["v"], (17,)).astype(bool)
+        raw_b = _gather_raw(gather_src["b"], (4,)).astype(np.float32)
+        raw_s = _gather_raw(gather_src["s"], ()).astype(np.float32)
+        interp_mask = interpolate_slot_gaps(
+            raw_k, raw_kp, raw_v, raw_b, raw_s, slot_ids, filled,
+            max_gap=int(opts.get("interp_max_gap", 5)),
+            min_kpts=int(opts.get("interp_min_kpts", 4)),
+            kpt_conf=float(sc("kpt_conf", 0.25) or 0.25),
+        )
+        frames_interpolated = int(interp_mask.sum())
+        filled = interp_mask | filled
+
+        sel_k, sel_kp, sel_v, sel_b, sel_s = raw_k, raw_kp, raw_v, raw_b, raw_s
         n_sel = filled.sum(axis=1)
 
         # 4) Regime + split policy.
@@ -724,6 +802,7 @@ def process_video(task: Dict) -> Dict:
             primary_track_ids=" ".join(str(int(x)) for x in primary_ids),
             primary_scores=" ".join(f"{selector.ind[t]:.4f}" for t in primaries),
             slot_handovers=handovers,
+            frames_interpolated=frames_interpolated,
             frames_selected_0=int(np.count_nonzero(n_sel == 0)),
             frames_selected_1=int(np.count_nonzero(n_sel == 1)),
             frames_selected_ge2=int(np.count_nonzero(n_sel >= 2)),
@@ -759,6 +838,7 @@ def process_video(task: Dict) -> Dict:
                 selected_scores=sel_s.astype(np.float32),
                 person_mask=filled,
                 slot_track_ids=slot_ids,
+                interpolated_mask=interp_mask,
                 # Metadata.
                 primary_track_ids=primary_ids,
                 max_persons=np.int32(m),
@@ -794,7 +874,7 @@ def process_video(task: Dict) -> Dict:
 
 class Bucket:
     SUM_KEYS = ("sampled_frames", "active_frames", "total_detections", "tracked_detections",
-                "unique_track_ids", "short_gap_reentries", "spatial_swaps", "sudden_jumps",
+                "unique_track_ids", "short_gap_reentries", "spatial_swaps", "sudden_jumps", "frames_interpolated",
                 "proxy_id_switches", "slot_handovers", "frames_selected_0", "frames_selected_1",
                 "frames_selected_ge2", "mapping_outputs", "mapping_fallback", "mapping_unmatched")
 
@@ -864,6 +944,7 @@ class Bucket:
             "selection": {
                 "slot_handovers_total": s["slot_handovers"],
                 "slot_handovers_per_video": r(s["slot_handovers"] / max(self.videos, 1), 3),
+                "frames_interpolated_total": s["frames_interpolated"],
                 "frac_frames_selected_0": r(s["frames_selected_0"] / frames),
                 "frac_frames_selected_1": r(s["frames_selected_1"] / frames),
                 "frac_frames_selected_ge2": r(s["frames_selected_ge2"] / frames),
@@ -964,6 +1045,7 @@ def save_visual(npz_path: Path, out_dir: Path, video_root: Optional[Path], max_f
     mp4 = out_dir / f"{tag}_{stem}.mp4"
     writer = cv2.VideoWriter(str(mp4), cv2.VideoWriter_fourcc(*"mp4v"), float(d["fps"]) or 30.0, (w, h))
     frame_idx = d["sampled_frame_indices"]
+    decoded_any_frame = False
     if cap is not None:
         cap.set(cv2.CAP_PROP_POS_FRAMES, int(frame_idx[start]))
     for f in range(start, start + span):
@@ -972,6 +1054,7 @@ def save_visual(npz_path: Path, out_dir: Path, video_root: Optional[Path], max_f
             ok, frm = cap.read()
             if ok and frm.shape[:2] == (h, w):
                 canvas = frm
+                decoded_any_frame = True
         writer.write(render_frame(d, f, canvas, stem))
     writer.release()
 
@@ -985,6 +1068,7 @@ def save_visual(npz_path: Path, out_dir: Path, video_root: Optional[Path], max_f
             ok, frm = cap.read()
             if ok and frm.shape[:2] == (h, w):
                 canvas = frm
+                decoded_any_frame = True
         tiles.append(cv2.resize(render_frame(d, int(f), canvas, stem), (w // 2, h // 2)))
     if cap is not None:
         cap.release()
@@ -993,12 +1077,14 @@ def save_visual(npz_path: Path, out_dir: Path, video_root: Optional[Path], max_f
         rows = [np.hstack(tiles[i:i + 4]) for i in range(0, len(tiles), 4)]
         cv2.imwrite(str(png), np.vstack(rows))
     return {"rel_path": rel, "reason": tag, "video": str(mp4), "sheet": str(png),
-            "window": [int(start), int(start + span)], "overlay_on": "video" if cap is not None else "black_canvas"}
+            "window": [int(start), int(start + span)],
+            "overlay_on": "video" if decoded_any_frame else "black_canvas"}
 
 
 def pick_visual_samples(results: List[Dict], n: int, seed: int) -> List[Tuple[Dict, str]]:
     rows = [res["row"] for res in results
-            if res["row"]["status"] in ("saved", "skipped_existing") and res["row"]["group"] == "val/Fight"]
+            if res["row"]["status"] in ("saved", "skipped_existing")
+            and res["row"]["group"].lower() == "val/fight"]
     if not rows or n <= 0:
         return []
     picked: List[Tuple[Dict, str]] = []
@@ -1014,9 +1100,12 @@ def pick_visual_samples(results: List[Dict], n: int, seed: int) -> List[Tuple[Di
 
     n_switch = max(1, n * 3 // 10)
     n_crowd = max(1, n * 3 // 10)
+    n_zero = max(1, n // 6)
     take(sorted(rows, key=lambda x: -float(x["proxy_id_switch_rate"])), "high_idswitch", n_switch)
     take(sorted([x for x in rows if int(x["max_persons_detected"]) > 6],
                 key=lambda x: -int(x["max_persons_detected"])), "crowd_gt6", n_crowd)
+    take(sorted([x for x in rows if x["person_regime"] == "0p"],
+                key=lambda x: float(x["det_rate_ge1"])), "zero_person", n_zero)
     rest = rows[:]
     random.Random(seed).shuffle(rest)
     take(rest, "random", n)
@@ -1063,7 +1152,7 @@ def run_batch(items, out_root: Optional[Path], cfg: Dict, opts: Dict, workers: i
 
 
 def tune_on_val(items_all, out_root: Path, opts: Dict, args, workers: int) -> Tuple[str, Dict]:
-    val_fight = [it for it in items_all if it[2] == "val/Fight"]
+    val_fight = [it for it in items_all if it[2].lower() == "val/fight"]
     if not val_fight:
         raise ValueError("No val/Fight clips found for --tune-val.")
     subset = val_fight
@@ -1155,6 +1244,9 @@ def build_checklist_block(report: Dict, cfg_name: str, cfg: Dict, opts: Dict, vi
             "dense_shape": f"(F, {opts['max_persons']}, 17, 3)",
             "padding": "zeros + person_mask=False + slot_track_ids=-1",
             "sticky_slot_hold_frames": opts["slot_hold_frames"],
+            "short_gap_interpolation": f"1..{opts.get('interp_max_gap', 5)} frames along same slot_track_ids, "
+                                       f">= {opts.get('interp_min_kpts', 4)} confident kpts, "
+                                       "marked in interpolated_mask",
             "frame_fill": ov["selection"],
         },
     }
@@ -1176,6 +1268,10 @@ def build_arg_parser() -> argparse.ArgumentParser:
     ap.add_argument("--slot-hold-frames", type=int, default=15)
     ap.add_argument("--min-track-len", type=int, default=5)
     ap.add_argument("--reentry-gap", type=int, default=5, help="Max frame gap for short-gap re-entry.")
+    ap.add_argument("--interp-max-gap", type=int, default=5,
+                    help="Fill 1..N frame detection drops along consistent slot_track_ids (0 = disable).")
+    ap.add_argument("--interp-min-kpts", type=int, default=4,
+                    help="Minimum confident keypoints required for an interpolated skeleton.")
     ap.add_argument("--min-valid-frames", type=int, default=10, help="0p if frames_ge1 below this.")
     ap.add_argument("--min-det-rate", type=float, default=0.02, help="0p if det_rate_ge1 below this.")
     ap.add_argument("--min-ge2-frames", type=int, default=5, help="1p if frames_ge2 below this.")
@@ -1208,7 +1304,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     opts = {
         "max_persons": args.max_persons, "selection": args.selection,
         "slot_hold_frames": args.slot_hold_frames, "min_track_len": args.min_track_len,
-        "reentry_gap": args.reentry_gap, "min_valid_frames": args.min_valid_frames,
+        "reentry_gap": args.reentry_gap, "interp_max_gap": args.interp_max_gap,
+        "interp_min_kpts": args.interp_min_kpts, "min_valid_frames": args.min_valid_frames,
         "min_det_rate": args.min_det_rate, "min_ge2_frames": args.min_ge2_frames,
         "skip_existing": args.skip_existing,
     }

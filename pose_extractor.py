@@ -2,7 +2,7 @@
 
 Checklist coverage (Phase 2):
   13. Model size & input resolution: defaults to ``n`` (``yolov8n-pose.pt``) and
-      ``--imgsz 512``; recorded in ``run_manifest.json`` and ``detection_report.json``.
+      ``--imgsz 640``; recorded in ``run_manifest.json`` and ``detection_report.json``.
   14. Inference on all videos: every sampled frame is saved with raw COCO-17
       keypoints ``(x, y, confidence)`` in pixel coordinates, including frames with
       0 or 1 detected persons. Output is CSR-packed per video under
@@ -17,9 +17,10 @@ Checklist coverage (Phase 2):
       (missed persons in Fight clips, low-confidence poses, small boxes) plus
       ``failure_cases.csv``; ``--save-annotated`` exports full overlay videos.
   18. Low-confidence keypoint policy: ``--kpt-policy`` (``mask`` | ``zero`` |
-      ``interpolate`` | ``raw``) applied above ``--kpt-conf``. Raw keypoints are
-      always preserved; the policy result is stored in ``keypoints_processed``
-      with a boolean ``keypoint_valid`` mask.
+      ``raw``) applied above ``--kpt-conf``. Raw keypoints are always preserved;
+      the policy result is stored in ``keypoints_processed`` with a boolean
+      ``keypoint_valid`` mask. Short-gap interpolation is performed in Phase 3
+      along consistent ``slot_track_ids``.
   19. (Phase 3 prep) Optional ``--track`` enables ByteTrack IDs in the raw output.
 
 Outputs per model under ``<output-dir>/<model-tag>/``:
@@ -33,7 +34,7 @@ Outputs per model under ``<output-dir>/<model-tag>/``:
   - ``run_manifest.json``: CLI config and run summary
 
 Examples:
-  # Default: YOLOv8n-pose @ 512, all frames, mask policy for conf < 0.25
+  # Default: YOLOv8n-pose @ 640, stride 2, min_kpts 4, mask policy for conf < 0.25
   python pose_extractor.py --input dataset --output pose_outputs
   # Also export failure stills and human-readable JSON
   python pose_extractor.py --input dataset --output pose_outputs --save-failure-cases --save-json
@@ -69,7 +70,9 @@ MODEL_ALIASES: Dict[str, str] = {
     "x": "yolov8x-pose.pt",
 }
 
-KPT_POLICIES = ("mask", "zero", "interpolate", "raw")
+# Interpolation is intentionally NOT in Phase 2: without track IDs it mixes
+# different people. Short-gap interpolation happens in Phase 3 along slot_track_ids.
+KPT_POLICIES = ("mask", "zero", "raw")
 KPT_CONF_BINS = 100  # 0.01-wide histogram bins over [0, 1]
 KPT_THRESHOLDS = (0.25, 0.50, 0.75, 0.90)
 
@@ -629,9 +632,8 @@ def apply_low_confidence_policy(
 
     The raw keypoints are never modified. ``mask`` and ``raw`` both keep raw
     coordinates (the ``keypoint_valid`` mask marks usable joints); ``zero`` sets
-    low-confidence x/y to 0; ``interpolate`` fills low-confidence x/y from
-    neighbouring frames of the same track (or same person rank when untracked).
-    Confidence values are preserved in every mode.
+    low-confidence x/y to 0. Confidence values are preserved in every mode.
+    (Track-consistent interpolation is performed in Phase 3.)
     """
     processed: List[np.ndarray] = []
     for rec in sampled_frames:
@@ -640,39 +642,6 @@ def apply_low_confidence_policy(
             invalid = arr[:, :, 2] < kpt_conf
             arr[invalid, 0:2] = 0.0
         processed.append(arr)
-
-    if policy != "interpolate":
-        return processed
-
-    # Group per-person keypoints into temporal series keyed by track ID (or rank).
-    series: Dict[Tuple[str, int], List[Tuple[int, int, int, np.ndarray]]] = defaultdict(list)
-    for fi, rec in enumerate(sampled_frames):
-        frame_index = int(rec["frame_index"])
-        tids = rec["track_ids"]
-        kpts = rec["keypoints"]
-        for pi in range(int(rec["scores"].shape[0])):
-            tid = int(tids[pi])
-            key = ("track", tid) if tid >= 0 else ("rank", pi)
-            series[key].append((frame_index, fi, pi, kpts[pi]))
-
-    for items in series.values():
-        if len(items) < 2:
-            continue
-        items.sort(key=lambda x: x[0])
-        ts = np.asarray([x[0] for x in items], dtype=np.float64)
-        confs = np.stack([x[3][:, 2] for x in items], axis=0)
-        valid = confs >= kpt_conf
-        for joint in range(17):
-            good = valid[:, joint]
-            if not np.any(good) or np.all(good):
-                continue
-            for coord in (0, 1):
-                vals = np.asarray([items[k][3][joint, coord] for k in range(len(items))], dtype=np.float64)
-                filled = np.interp(ts, ts[good], vals[good])
-                for k in range(len(items)):
-                    if not good[k]:
-                        _, fi, pi, _ = items[k]
-                        processed[fi][pi, joint, coord] = np.float32(filled[k])
     return processed
 
 
@@ -1310,7 +1279,7 @@ def run_for_model(
 
 def build_arg_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
-        description="Phase 2 YOLOv8-pose extraction (model n @ 512) with detection/confidence reports.",
+        description="Phase 2 YOLOv8-pose extraction with detection/confidence reports.",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
     ap.add_argument(
@@ -1334,8 +1303,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
     ap.add_argument(
         "--imgsz",
         type=int,
-        default=512,
-        help="YOLO inference image size (checklist choice: 512).",
+        default=640,
+        help="YOLO inference image size.",
     )
     ap.add_argument(
         "--min-persons",
@@ -1377,25 +1346,26 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--kpt-policy",
         choices=KPT_POLICIES,
         default="mask",
-        help="Low-confidence keypoint policy (raw keypoints always kept; result in keypoints_processed).",
+        help="Low-confidence keypoint policy (raw keypoints always kept; result in keypoints_processed). "
+             "Use --tune-val/--interp-max-gap in Phase 3 for track-consistent interpolation.",
     )
     ap.add_argument(
         "--min-kpts",
         type=int,
-        default=0,
+        default=4,
         help="Minimum visible keypoints (conf >= --kpt-conf) per person (0 = disable).",
     )
     ap.add_argument(
         "--stride",
         type=int,
-        default=1,
-        help="Process every Nth frame (1 = all frames).",
+        default=2,
+        help="Process every Nth frame (2 halves inference cost; Phase 4 resamples by target FPS).",
     )
     ap.add_argument(
         "--max-frames",
         type=int,
-        default=0,
-        help="Maximum sampled frames per video (0 = no limit).",
+        default=150,
+        help="Maximum sampled frames per video (150 = up to 300 source frames at --stride 2; 0 = no limit).",
     )
     ap.add_argument(
         "--batch-size",

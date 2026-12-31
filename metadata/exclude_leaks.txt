@@ -1,0 +1,12 @@
+# Cross-split exact/near duplicate leaks identified by split_audit.py
+# Policy: keep test split untouched; drop train/val duplicates that leak into test,
+# and drop train duplicates that leak into val.
+train/NonFight/NonFight_0695.mp4  # dup of test/NonFight/NonFight_0024.mp4 (diff=0.0)
+train/NonFight/NonFight_0157.mp4  # dup of test/NonFight/NonFight_0037.mp4 (diff=0.0)
+train/NonFight/NonFight_0278.mp4  # dup of test/NonFight/NonFight_0046.mp4 (diff=0.0)
+train/NonFight/NonFight_0508.mp4  # dup of test/NonFight/NonFight_0049.mp4 (diff=0.0)
+train/NonFight/NonFight_0580.mp4  # near-dup of test/NonFight/NonFight_0053.mp4 (diff=1.8)
+Val/NonFight/NonFight_0750.mp4    # dup of test/NonFight/NonFight_0181.mp4 (diff=0.0)
+Val/NonFight/NonFight_0729.mp4    # dup of test/NonFight/NonFight_0192.mp4 (diff=0.0)
+train/NonFight/NonFight_0071.mp4  # dup of val/NonFight/NonFight_0761.mp4 (diff=0.0)
+train/NonFight/NonFight_0595.mp4  # dup of val/NonFight/NonFight_0759.mp4 (diff=0.0)

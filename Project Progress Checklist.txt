@@ -10,45 +10,45 @@ Phase 1: Dataset audit
 [v] Define the split strategy by source video/scene, not by clip, to avoid leakage. Random clip-level splits will inflate your metrics.
 [v] Freeze train/val/test splits and never touch the test set during tuning
 Phase 2: Pose extraction (YOLOv8-pose)
-[V] Choose model size (n/s/m/l) and input resolution
-[V] Run inference on all videos and save raw keypoints (x, y, confidence) per frame
-[V] Measure detection rate: % of frames with ≥1 person, ≥2 persons
-[V] Measure keypoint confidence distribution, especially during fight segments
-[V] Visually inspect failure cases (occlusion, tangled bodies, small people)
-[V] Decide on a low-confidence keypoint policy (zero out, interpolate, or mask)
+[v] Choose model size (yolov8s-pose) and input resolution (640)
+[v] Run inference on all videos and save raw keypoints (x, y, confidence) per frame
+[v] Measure detection rate: % of frames with >=1 person, >=2 persons
+[v] Measure keypoint confidence distribution, especially during fight segments
+[v] Visually inspect failure cases (occlusion, tangled bodies, small people)
+[v] Decide on a low-confidence keypoint policy (mask at conf<0.25; interpolate in Phase 3)
 Phase 3: Tracking and person selection
-[V] Choose a tracker (ByteTrack, BoT-SORT, etc.) and verify ID consistency
-[V] Measure ID-switch frequency in fight clips
-[V] Define the max persons per sample (e.g., top-N by track length or box size)
-[V] Define handling for 0-person and 1-person clips (fights need ≥2; decide the fallback)
-[V] Handle variable person counts (padding vs. selection)
+[v] Choose a tracker (ByteTrack adaptive_m085) and verify ID consistency
+[v] Measure ID-switch frequency in fight clips
+[v] Define the max persons per sample (M=2, fight-aware selection)
+[v] Define handling for 0-person and 1-person clips (train exclude 0p; eval fallback NonFight)
+[v] Handle variable person counts (sticky slots + zero padding + short-gap interpolation)
 Phase 4: Skeleton preprocessing
-[ ] Choose the skeleton format (COCO 17 keypoints) and define the graph edges
-[ ] Choose the temporal window length (e.g., T frames) and stride
-[ ] Normalize coordinates (relative to frame size or bounding box)
-[ ] Decide on additional channels: bones, joint velocity, motion features
-[ ] Add augmentation: random crop, flip, rotation, jitter, temporal sampling
-[ ] Build the dataset format (N, C, T, V, M) and verify it with a quick visualization
+[v] Choose the skeleton format (COCO 17 keypoints) and define the graph edges
+[v] Choose the temporal window length (T=32 @ 15 fps) and stride (train hop 8, eval hop 6)
+[v] Normalize coordinates (torso-centered, aspect-preserving 1/max(W,H))
+[v] Decide on additional channels: bones (dx, dy) and joint velocity (vx, vy, track-ID guarded)
+[v] Add augmentation: slot swap, flip, rotation, crop/scale/shift, jitter, temporal jitter, keypoint/slot dropout
+[v] Build the dataset format (N, C=8, T=32, V=17, M=2) float32 and verify with visualizations
 Phase 5: ST-GCN training
-[ ] Set up the baseline model and training loop
-[ ] Set loss and class weighting if imbalanced
-[ ] Train and monitor train/val curves for overfitting
-[ ] Tune hyperparameters (LR, window length, batch size) on validation only
-[ ] Run ablations: with/without velocity features, 1-person vs. multi-person input, different window sizes
-[ ] Save the best checkpoint and log the config and seeds
+[v] Set up the baseline model and training loop
+[v] Set loss and class weighting (weighted CE + window_weight + label_smoothing)
+[v] Train and monitor train/val curves for overfitting (val_loss flattened in small_reg_combined)
+[v] Tune hyperparameters (Optuna 20-trial sweep on val_clip_roc_auc; test untouched)
+[v] Run ablations: with/without velocity features, 1-person vs. 2-person input, regularization variants
+[v] Save the best checkpoint and log the config and seeds
 Phase 6: Evaluation
-[ ] Report accuracy, precision, recall, F1 and ROC-AUC on the test set. Accuracy alone is insufficient.
-[ ] Report the confusion matrix and prioritize false negatives vs. false positives based on your use case
-[ ] Evaluate at clip level and, if relevant, at window level
-[ ] Run error analysis: review misclassified clips and categorize failure causes (pose failure, tracking failure, ambiguous label, model failure)
-[ ] Run a cross-dataset test if possible, since in-dataset results often overstate real-world performance
-[ ] Compare against a simple baseline (e.g., an RGB CNN or motion-energy heuristic) to prove skeletons add value
+[v] Report accuracy, precision, recall, F1 and ROC-AUC on the test set (window & clip level)
+[v] Report the confusion matrix and FN vs. FP threshold trade-off
+[v] Evaluate at clip level and window level
+[v] Run error analysis: categorize misclassified clips + visual FP/FN sheets
+[v] Run cross-dataset test (RWF-only <-> UBI-only <-> Combined)
+[v] Compare against simple baselines (RGB motion energy & skeleton mean speed)
 Phase 7: Inference pipeline
-[ ] Build an end-to-end pipeline: video → pose → tracking → window → ST-GCN → prediction
-[ ] Add temporal smoothing/thresholding to reduce flicker
-[ ] Measure FPS and latency on target hardware
-[ ] Test on unseen real footage (not from the dataset)
+[v] Build an end-to-end pipeline: video -> pose -> tracking -> window -> ST-GCN -> prediction
+[v] Add temporal smoothing (EMA) and hysteresis thresholding to reduce flicker
+[v] Measure FPS and latency on target hardware (RTX 2050: ~25.7-35.1 video FPS)
+[ ] Test on unseen real-world external footage (outside RWF-2000 / UBI-Fights)
 Phase 8: Documentation and delivery
-[ ] Record the environment, versions and random seeds (reproducibility)
-[ ] Write up the limitations honestly (occlusion, crowd scenes, camera angle)
-[ ] Prepare the demo and a results table with figures
+[v] Record the environment, versions and random seeds (PAPER_FINDINGS.md)
+[v] Write up the limitations honestly (PAPER_FINDINGS.md)
+[ ] Prepare the paper/demo slides using PAPER_FINDINGS.md and saved plots

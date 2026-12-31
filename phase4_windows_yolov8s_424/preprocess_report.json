@@ -1,0 +1,123 @@
+{
+  "phase": 4,
+  "checklist_phase4": {
+    "26_skeleton_format": "COCO-17 (V=17), 16 physical edges: [(0, 1), (0, 2), (1, 3), (2, 4), (5, 6), (5, 7), (7, 9), (6, 8), (8, 10), (5, 11), (6, 12), (11, 12), (11, 13), (13, 15), (12, 14), (14, 16)]",
+    "27_temporal_window": "T=32, target_fps=15.0, sample_stride=0, train_hop=8, eval_hop=6, max_windows_per_clip=8",
+    "28_normalization": "centered: torso-centered aspect-preserving (1/max(W,H)) or raw (x/W, y/H); invalid joints/persons zeroed",
+    "29_channels": "C=8: ['x_norm', 'y_norm', 'conf', 'valid', 'vx', 'vy', 'bone_dx', 'bone_dy']",
+    "30_augmentation": "train-only augment_window(): slot swap, flip, rotation, random crop/scale/shift, jitter, keypoint dropout, temporal jitter (call from Phase 5 DataLoader)",
+    "31_dataset_format": "(N, C=8, T=32, V=17, M=2), dtype=float32, memmap .npy per split + labels + metadata, visualized"
+  },
+  "config": {
+    "T": 32,
+    "target_fps": 15.0,
+    "sample_stride": 0,
+    "train_hop": 8,
+    "eval_hop": 6,
+    "max_windows_per_clip": 8,
+    "C": 8,
+    "channels": [
+      "x_norm",
+      "y_norm",
+      "conf",
+      "valid",
+      "vx",
+      "vy",
+      "bone_dx",
+      "bone_dy"
+    ],
+    "dtype": "float32",
+    "zero_person_weight": 0.5,
+    "spatial_norm": "centered",
+    "train_policy": "exclude train_eligible=False (0p) clips from training",
+    "include_bones": true,
+    "include_proximity": false
+  },
+  "counts_by_split": {
+    "train": {
+      "windows": 8946,
+      "clips": 1493,
+      "fight_windows": 4896,
+      "zero_person_windows": 419,
+      "padded_windows": 0,
+      "nonfinite": 0,
+      "mean_valid_joint_frac": 0.53476,
+      "mean_person_mask_frac": 0.67642,
+      "mean_kpt_conf": 0.42956,
+      "x_range": [
+        0.0,
+        1.0365
+      ],
+      "y_range": [
+        0.0,
+        0.9733
+      ]
+    },
+    "val": {
+      "windows": 1932,
+      "clips": 242,
+      "fight_windows": 972,
+      "zero_person_windows": 389,
+      "padded_windows": 0,
+      "nonfinite": 0,
+      "mean_valid_joint_frac": 0.4355,
+      "mean_person_mask_frac": 0.56122,
+      "mean_kpt_conf": 0.34635,
+      "x_range": [
+        0.0,
+        0.8529
+      ],
+      "y_range": [
+        0.0,
+        0.9504
+      ]
+    },
+    "test": {
+      "windows": 3856,
+      "clips": 484,
+      "fight_windows": 1920,
+      "zero_person_windows": 567,
+      "padded_windows": 0,
+      "nonfinite": 0,
+      "mean_valid_joint_frac": 0.49453,
+      "mean_person_mask_frac": 0.63002,
+      "mean_kpt_conf": 0.39591,
+      "x_range": [
+        -0.0244,
+        0.9479
+      ],
+      "y_range": [
+        0.0,
+        0.9884
+      ]
+    }
+  },
+  "errors": [],
+  "error_count": 0,
+  "visual_checks": [
+    "phase4_windows_yolov8s_424\\visual_checks\\00_test_NonFight_0p_strip.png",
+    "phase4_windows_yolov8s_424\\visual_checks\\01_test_NonFight_1p_strip.png",
+    "phase4_windows_yolov8s_424\\visual_checks\\01_test_NonFight_1p_overlay.jpg",
+    "phase4_windows_yolov8s_424\\visual_checks\\02_test_NonFight_ge2p_strip.png",
+    "phase4_windows_yolov8s_424\\visual_checks\\03_train_NonFight_1p_strip.png",
+    "phase4_windows_yolov8s_424\\visual_checks\\03_train_NonFight_1p_overlay.jpg",
+    "phase4_windows_yolov8s_424\\visual_checks\\04_train_Fight_ge2p_strip.png",
+    "phase4_windows_yolov8s_424\\visual_checks\\04_train_Fight_ge2p_overlay.jpg",
+    "phase4_windows_yolov8s_424\\visual_checks\\05_val_NonFight_0p_strip.png",
+    "phase4_windows_yolov8s_424\\visual_checks\\05_val_NonFight_0p_overlay.jpg",
+    "phase4_windows_yolov8s_424\\visual_checks\\06_val_Fight_1p_strip.png",
+    "phase4_windows_yolov8s_424\\visual_checks\\06_val_Fight_1p_overlay.jpg",
+    "phase4_windows_yolov8s_424\\visual_checks\\07_val_NonFight_ge2p_strip.png",
+    "phase4_windows_yolov8s_424\\visual_checks\\aug_flip.png",
+    "phase4_windows_yolov8s_424\\visual_checks\\aug_rotate_crop_jitter.png",
+    "phase4_windows_yolov8s_424\\visual_checks\\aug_kpt_dropout.png",
+    "phase4_windows_yolov8s_424\\visual_checks\\aug_slot_swap.png"
+  ],
+  "elapsed_sec": 21.62,
+  "versions": {
+    "python": "3.14.8",
+    "numpy": "2.5.4",
+    "torch": "2.14.1+cu126",
+    "opencv": "5.0.0"
+  }
+}

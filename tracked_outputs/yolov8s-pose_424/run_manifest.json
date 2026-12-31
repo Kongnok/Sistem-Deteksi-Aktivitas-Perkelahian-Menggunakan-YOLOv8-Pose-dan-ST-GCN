@@ -1,0 +1,89 @@
+{
+  "script": "track_and_select.py",
+  "args": {
+    "input": "pose_outputs/yolov8s-pose_424",
+    "output": "tracked_outputs/yolov8s-pose_424",
+    "max_persons": 2,
+    "selection": "fight_aware",
+    "tracker_preset": "adaptive_m080",
+    "track_high_thresh": null,
+    "track_low_thresh": null,
+    "new_track_thresh": null,
+    "track_buffer": null,
+    "match_thresh": null,
+    "slot_hold_frames": 15,
+    "min_track_len": 5,
+    "reentry_gap": 5,
+    "interp_max_gap": 5,
+    "interp_min_kpts": 4,
+    "min_valid_frames": 10,
+    "min_det_rate": 0.02,
+    "min_ge2_frames": 5,
+    "tune_val": true,
+    "tune_only": false,
+    "tune_limit": 50,
+    "save_visuals": true,
+    "visual_samples": 12,
+    "visual_max_frames": 300,
+    "video_root": "dataset",
+    "groups": null,
+    "limit": 0,
+    "per_group_limit": 0,
+    "skip_existing": false,
+    "workers": 6,
+    "seed": 42
+  },
+  "tracker": {
+    "preset": "adaptive_m085",
+    "config": {
+      "track_high_thresh": 0.35,
+      "track_low_thresh": 0.1,
+      "new_track_thresh": 0.45,
+      "track_buffer": 60,
+      "match_thresh": 0.85
+    },
+    "fuse_score": true,
+    "buffer_scaling": "track_buffer * fps / 30",
+    "mapping_iou": 0.5,
+    "idx_sanity_iou": 0.3
+  },
+  "selection": {
+    "method": "fight_aware",
+    "individual_weights": {
+      "duration": 0.4,
+      "motion": 0.45,
+      "scale": 0.15
+    },
+    "pair_weights": {
+      "individual": 0.45,
+      "cooccurrence": 0.2,
+      "proximity": 0.35
+    },
+    "length_area_weights": {
+      "duration": 0.7,
+      "scale": 0.3
+    },
+    "pair_topk": 10,
+    "proximity_sigma": 2.0,
+    "motion_step_clip": 1.0
+  },
+  "id_switch_proxy": {
+    "reentry_gap": 5,
+    "reentry_iou": 0.3,
+    "reentry_hip_frac": 0.15,
+    "swap_ratio": 0.6,
+    "swap_min_motion": 0.1,
+    "jump_frac": 0.5
+  },
+  "versions": {
+    "python": "3.14.8",
+    "numpy": "2.5.4",
+    "opencv": "5.0.0",
+    "ultralytics": "8.4.204"
+  },
+  "total_videos": 2424,
+  "status_counts": {
+    "saved": 2424
+  },
+  "elapsed_sec": 88.84
+}

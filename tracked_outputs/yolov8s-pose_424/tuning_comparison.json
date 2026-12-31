@@ -1,0 +1,203 @@
+{
+  "subset": {
+    "group": "val/Fight",
+    "videos": 50,
+    "seed": 42,
+    "rel_stems": [
+      "Val/Fight/F_105_1_0_0_0",
+      "Val/Fight/F_120_1_0_0_0",
+      "Val/Fight/F_121_1_0_0_0",
+      "Val/Fight/F_158_1_0_1_1",
+      "Val/Fight/F_165_0_0_1_0",
+      "Val/Fight/F_19_1_1_0_0",
+      "Val/Fight/F_23_0_0_0_0",
+      "Val/Fight/F_55_1_0_0_0",
+      "Val/Fight/F_79_1_0_0_0",
+      "Val/Fight/F_7_0_0_0_0",
+      "Val/Fight/Fight_0704",
+      "Val/Fight/Fight_0706",
+      "Val/Fight/Fight_0707",
+      "Val/Fight/Fight_0708",
+      "Val/Fight/Fight_0710",
+      "Val/Fight/Fight_0712",
+      "Val/Fight/Fight_0714",
+      "Val/Fight/Fight_0722",
+      "Val/Fight/Fight_0723",
+      "Val/Fight/Fight_0724",
+      "Val/Fight/Fight_0727",
+      "Val/Fight/Fight_0732",
+      "Val/Fight/Fight_0733",
+      "Val/Fight/Fight_0736",
+      "Val/Fight/Fight_0743",
+      "Val/Fight/Fight_0748",
+      "Val/Fight/Fight_0750",
+      "Val/Fight/Fight_0754",
+      "Val/Fight/Fight_0756",
+      "Val/Fight/Fight_0760",
+      "Val/Fight/Fight_0762",
+      "Val/Fight/Fight_0765",
+      "Val/Fight/Fight_0766",
+      "Val/Fight/Fight_0768",
+      "Val/Fight/Fight_0770",
+      "Val/Fight/Fight_0773",
+      "Val/Fight/Fight_0781",
+      "Val/Fight/Fight_0782",
+      "Val/Fight/Fight_0783",
+      "Val/Fight/Fight_0785",
+      "Val/Fight/Fight_0786",
+      "Val/Fight/Fight_0787",
+      "Val/Fight/Fight_0788",
+      "Val/Fight/Fight_0789",
+      "Val/Fight/Fight_0791",
+      "Val/Fight/Fight_0792",
+      "Val/Fight/Fight_0794",
+      "Val/Fight/Fight_0796",
+      "Val/Fight/Fight_0797",
+      "Val/Fight/Fight_0798"
+    ]
+  },
+  "selection_rule": "presets with track_coverage >= 0.9 x best coverage; lowest pooled proxy ID-switch rate per 100 active frames; ties within 2% broken by longer median track length",
+  "presets": {
+    "bytetrack_default": {
+      "config": {
+        "track_high_thresh": 0.5,
+        "track_low_thresh": 0.1,
+        "new_track_thresh": 0.6,
+        "track_buffer": 30,
+        "match_thresh": 0.8
+      },
+      "elapsed_sec": 9.15,
+      "videos": 50,
+      "track_coverage": 0.72609,
+      "proxy_id_switch_rate": 0.1783,
+      "id_switch_proxy": {
+        "short_gap_reentries": 5,
+        "spatial_swaps": 0,
+        "sudden_jumps": 0,
+        "proxy_id_switches": 5,
+        "pooled_rate_per_100_active_frames": 0.1783,
+        "reentry_rate_per_100_active_frames": 0.1783,
+        "swap_rate_per_100_active_frames": 0.0,
+        "jump_rate_per_100_active_frames": 0.0,
+        "per_video_rate_mean": 0.1486,
+        "per_video_rate_p50": 0.0,
+        "per_video_rate_p90": 0.0
+      },
+      "tracks_per_video_mean": 5.42,
+      "churn_ratio_mean": 1.9108,
+      "id_birth_rate_mean": 10.2845,
+      "track_length_frames": {
+        "count": 271,
+        "mean": 26.62,
+        "p10": 2.0,
+        "p50": 17.0,
+        "p90": 71.0,
+        "max": 75.0
+      },
+      "slot_handovers_per_video": 0.84,
+      "mapping": {
+        "tracker_outputs": 7213,
+        "idx_agree_rate": 1.0,
+        "hungarian_fallback": 0,
+        "unmatched": 0
+      }
+    },
+    "adaptive_m080": {
+      "config": {
+        "track_high_thresh": 0.35,
+        "track_low_thresh": 0.1,
+        "new_track_thresh": 0.45,
+        "track_buffer": 60,
+        "match_thresh": 0.8
+      },
+      "elapsed_sec": 9.23,
+      "videos": 50,
+      "track_coverage": 0.81115,
+      "proxy_id_switch_rate": 0.3384,
+      "id_switch_proxy": {
+        "short_gap_reentries": 10,
+        "spatial_swaps": 0,
+        "sudden_jumps": 0,
+        "proxy_id_switches": 10,
+        "pooled_rate_per_100_active_frames": 0.3384,
+        "reentry_rate_per_100_active_frames": 0.3384,
+        "swap_rate_per_100_active_frames": 0.0,
+        "jump_rate_per_100_active_frames": 0.0,
+        "per_video_rate_mean": 0.3056,
+        "per_video_rate_p50": 0.0,
+        "per_video_rate_p90": 1.5952
+      },
+      "tracks_per_video_mean": 6.64,
+      "churn_ratio_mean": 2.3868,
+      "id_birth_rate_mean": 11.5136,
+      "track_length_frames": {
+        "count": 332,
+        "mean": 24.27,
+        "p10": 2.0,
+        "p50": 14.0,
+        "p90": 66.7,
+        "max": 75.0
+      },
+      "slot_handovers_per_video": 1.1,
+      "mapping": {
+        "tracker_outputs": 8058,
+        "idx_agree_rate": 1.0,
+        "hungarian_fallback": 0,
+        "unmatched": 0
+      }
+    },
+    "adaptive_m085": {
+      "config": {
+        "track_high_thresh": 0.35,
+        "track_low_thresh": 0.1,
+        "new_track_thresh": 0.45,
+        "track_buffer": 60,
+        "match_thresh": 0.85
+      },
+      "elapsed_sec": 9.2,
+      "videos": 50,
+      "track_coverage": 0.82343,
+      "proxy_id_switch_rate": 0.1341,
+      "id_switch_proxy": {
+        "short_gap_reentries": 3,
+        "spatial_swaps": 0,
+        "sudden_jumps": 1,
+        "proxy_id_switches": 4,
+        "pooled_rate_per_100_active_frames": 0.1341,
+        "reentry_rate_per_100_active_frames": 0.1006,
+        "swap_rate_per_100_active_frames": 0.0,
+        "jump_rate_per_100_active_frames": 0.0335,
+        "per_video_rate_mean": 0.1507,
+        "per_video_rate_p50": 0.0,
+        "per_video_rate_p90": 0.0
+      },
+      "tracks_per_video_mean": 5.86,
+      "churn_ratio_mean": 2.1071,
+      "id_birth_rate_mean": 9.7701,
+      "track_length_frames": {
+        "count": 293,
+        "mean": 27.92,
+        "p10": 2.0,
+        "p50": 19.0,
+        "p90": 71.8,
+        "max": 75.0
+      },
+      "slot_handovers_per_video": 0.98,
+      "mapping": {
+        "tracker_outputs": 8182,
+        "idx_agree_rate": 0.99976,
+        "hungarian_fallback": 0,
+        "unmatched": 2
+      }
+    }
+  },
+  "best_preset": "adaptive_m085",
+  "best_config": {
+    "track_high_thresh": 0.35,
+    "track_low_thresh": 0.1,
+    "new_track_thresh": 0.45,
+    "track_buffer": 60,
+    "match_thresh": 0.85
+  },
+  "test_split_touched": false
+}
